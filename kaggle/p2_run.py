@@ -1,0 +1,160 @@
+# ===== CELL 2 (P2 baseline): train YOLO26-seg (defaults, 3 seeds), then evaluate, mean +- std, zip =====
+# Before running: Add Input = your Kaggle dataset made from litter_p1_clean_balanced.zip,
+#                 Accelerator = GPU T4 x2 (two seeds train at the same time, one per GPU), Internet = ON.
+# Baseline rule (cahier des charges, P2): a network from the 8 families, trained WITHOUT any foundation model and
+# "sans modification" -> Ultralytics defaults; we only set epochs, image size, batch and seed.
+import os, sys, json, time, glob, shutil, subprocess, platform
+from pathlib import Path
+import torch
+
+MODEL   = os.environ.get("MODEL", "yolo26n-seg.pt")        # n = the model for the Raspberry Pi; s = comparison
+SEEDS   = [int(s) for s in os.environ.get("SEEDS", "0,1,2").split(",")]   # 3 seeds -> mean +- std
+EPOCHS  = int(os.environ.get("EPOCHS", 40))
+IMGSZ   = 640                                                # tiles are 640 px; the jury measures at 640x640
+BATCH   = int(os.environ.get("BATCH", 32))
+PATIENCE = int(os.environ.get("PATIENCE", 20))
+FRACTION = float(os.environ.get("FRACTION", 1.0))           # <1 only for a quick smoke test
+WORK    = Path(os.environ.get("WORK", "/kaggle/working")); WORK.mkdir(parents=True, exist_ok=True)
+ROOT    = Path(os.environ.get("DATA_ROOT", "/kaggle/input"))
+TAG     = os.environ.get("TAG", "p2_baseline")
+
+# --- 1. find the dataset (litter_p1/data.yaml) wherever Kaggle mounted it
+ymls = [p for p in ROOT.rglob("data.yaml") if (p.parent / "test_official").is_dir()]
+assert ymls, f"litter_p1/data.yaml not found under {ROOT}: add the dataset made from litter_p1_clean_balanced.zip"
+DATA = ymls[0].resolve(); D = DATA.parent
+
+for s in ["train", "val", "test", "test_official"]:
+    print(f"{s:14s} {len(list((D / s / 'images').iterdir())):5d} images")
+assert len(list((D / "train" / "images").glob("cp_*"))) > 0, "train has no copy-paste images: wrong dataset version?"
+
+# --- 2. versions, for reproducibility (P7)
+import ultralytics
+gpus = torch.cuda.device_count()
+env = {"python": platform.python_version(), "torch": torch.__version__, "cuda": torch.version.cuda,
+       "ultralytics": ultralytics.__version__, "gpus": [torch.cuda.get_device_name(i) for i in range(gpus)],
+       "model": MODEL, "seeds": SEEDS, "epochs": EPOCHS, "imgsz": IMGSZ, "batch": BATCH, "patience": PATIENCE,
+       "fraction": FRACTION, "data": str(DATA), "labels_override": LABELS or None, "no_copy_paste": NO_CP, "other_settings": "Ultralytics defaults (no change)"}
+json.dump(env, open(WORK / f"{TAG}_env.json", "w"), indent=1); print(json.dumps(env, indent=1))
+if gpus == 0 and os.environ.get("ALLOW_CPU") != "1":
+    raise SystemExit("NO GPU: Session options -> Accelerator -> GPU T4 x2, then run again.")
+
+# --- 3. one training process per seed, as many at once as there are GPUs
+def cmd(seed, dev):
+    name = f"{Path(MODEL).stem}_seed{seed}"
+    return name, [sys.executable, "-c", (
+        "from ultralytics import YOLO;"
+        f"YOLO({MODEL!r}).train(data={str(DATA)!r}, epochs={EPOCHS}, imgsz={IMGSZ}, batch={BATCH}, seed={seed},"
+        f" deterministic=True, patience={PATIENCE}, fraction={FRACTION}, device={dev!r}, workers=4,"
+        f" project={str(WORK / TAG)!r}, name={name!r}, exist_ok=True, plots=True)")]
+
+queue = list(SEEDS); running = {}; t0 = time.time()
+slots = [0] if gpus <= 1 else list(range(gpus))
+while queue or running:
+    for dev in slots:
+        if dev not in running and queue:
+            seed = queue.pop(0); name, c = cmd(seed, dev if gpus else "cpu")
+            log = open(WORK / f"{TAG}_{name}.log", "w")
+            running[dev] = (name, subprocess.Popen(c, stdout=log, stderr=subprocess.STDOUT), log)
+            print(f"[{(time.time() - t0) / 60:5.1f} min] started {name} on device {dev}")
+    time.sleep(30)
+    for dev, (name, p, log) in list(running.items()):
+        if p.poll() is not None:
+            log.close(); del running[dev]
+            print(f"[{(time.time() - t0) / 60:5.1f} min] finished {name} (exit {p.returncode})")
+            if p.returncode: print(open(WORK / f"{TAG}_{name}.log").read()[-3000:])
+    # progress: last epoch line of each running log
+    for dev, (name, p, log) in running.items():
+        lines = [l for l in open(WORK / f"{TAG}_{name}.log", errors="ignore").read().replace("\r", "\n").split("\n")
+                 if f"/{EPOCHS}" in l]
+        if lines: print(f"   {name}: {lines[-1].strip()[:110]}")
+print(f"all seeds done in {(time.time() - t0) / 3600:.2f} h")
+
+
+# ================================================================ evaluation
+# Metrics: mask and box mAP50 / mAP50-95 (Ultralytics), per-class mask mAP50-95, mIoU (semantic, 7 litter classes),
+# parameters and GFLOPs at 640. Writes <TAG>_summary.json / .csv and a zip of everything to download.
+import numpy as np, cv2, torch, yaml
+from ultralytics import YOLO
+
+NAMES = list(yaml.safe_load(open(DATA))["names"].values())
+CONF_MIOU = float(os.environ.get("CONF_MIOU", 0.25))
+dev = 0 if torch.cuda.is_available() else "cpu"
+
+# yaml whose "test" is the official test split (Ultralytics evaluates split="test")
+off = WORK / "data_test_official.yaml"
+yaml.safe_dump({"path": str(D), "train": "train/images", "val": "val/images", "test": "test_official/images",
+                "names": dict(enumerate(NAMES))}, open(off, "w"), sort_keys=False)
+
+
+def read_gt(img):
+    lab = D / Path(img).parent.parent.name / "labels" / (Path(img).stem + ".txt")
+    out = []
+    if lab.exists():
+        for l in lab.read_text().split("\n"):
+            v = l.split()
+            if len(v) >= 7: out.append((int(v[0]), np.array(v[1:], float).reshape(-1, 2)))
+    return out
+
+
+def miou(model, split):
+    """Semantic IoU per litter class over all pixels of the split (background excluded from the mean)."""
+    inter = np.zeros(7); union = np.zeros(7)
+    imgs = sorted((D / split / "images").iterdir())
+    for i in range(0, len(imgs), 32):
+        for img, r in zip(imgs[i:i + 32], model.predict([str(p) for p in imgs[i:i + 32]], imgsz=640, conf=CONF_MIOU,
+                                                         device=dev, verbose=False, retina_masks=True)):
+            h, w = r.orig_shape; gt = np.zeros((h, w), np.uint8); pr = np.zeros((h, w), np.uint8)
+            for c, pts in read_gt(img):
+                cv2.fillPoly(gt, [np.round(pts * [w, h]).astype(np.int32)], c + 1)
+            if r.masks is not None:
+                order = np.argsort(r.boxes.conf.cpu().numpy())          # most confident painted last
+                m = r.masks.data.cpu().numpy() > 0.5; cl = r.boxes.cls.cpu().numpy().astype(int)
+                for k in order: pr[m[k]] = cl[k] + 1
+            for c in range(7):
+                g, p = gt == c + 1, pr == c + 1
+                inter[c] += (g & p).sum(); union[c] += (g | p).sum()
+    iou = np.where(union > 0, inter / np.maximum(union, 1), np.nan)
+    return float(np.nanmean(iou)), {NAMES[c]: round(float(iou[c]), 4) for c in range(7)}
+
+
+runs = sorted(glob.glob(str(WORK / TAG / "*" / "weights" / "best.pt")))
+assert runs, "no trained run found: run cell 2 first"
+rows = []
+for w in runs:
+    name = Path(w).parent.parent.name; model = YOLO(w); row = {"run": name}
+    info = model.info(imgsz=640, verbose=True)           # returns (layers, params, gradients, GFLOPs) only when verbose
+    row["params_M"] = round(info[1] / 1e6, 3); row["GFLOPs_640"] = round(float(info[3]), 2)
+    row["model_MB"] = round(os.path.getsize(w) / 2**20, 2)
+    for split, data, s in [("val", DATA, "val"), ("test", DATA, "test"), ("test_official", off, "test")]:
+        m = model.val(data=str(data), split=s, imgsz=640, batch=32, device=dev, plots=True, verbose=False,
+                      project=str(WORK / TAG / name), name=f"eval_{split}", exist_ok=True)
+        row[f"{split}_mask_mAP50"] = round(float(m.seg.map50), 4); row[f"{split}_mask_mAP50_95"] = round(float(m.seg.map), 4)
+        row[f"{split}_box_mAP50"] = round(float(m.box.map50), 4); row[f"{split}_box_mAP50_95"] = round(float(m.box.map), 4)
+        row[f"{split}_mask_mAP50_95_per_class"] = {NAMES[c]: round(float(m.seg.maps[c]), 4) for c in range(7)}
+    for split in ["test", "test_official"]:
+        row[f"{split}_mIoU"], row[f"{split}_IoU_per_class"] = miou(model, split)
+    rows.append(row); print(json.dumps(row, indent=1))
+
+# mean +- std over seeds for every number
+keys = [k for k, v in rows[0].items() if isinstance(v, (int, float))]
+agg = {k: {"mean": round(float(np.mean([r[k] for r in rows])), 4),
+           "std": round(float(np.std([r[k] for r in rows], ddof=1)) if len(rows) > 1 else 0.0, 4)} for k in keys}
+summary = {"tag": TAG, "runs": rows, "mean_std": agg, "n_seeds": len(rows), "conf_for_mIoU": CONF_MIOU,
+           "env": json.load(open(WORK / f"{TAG}_env.json")) if (WORK / f"{TAG}_env.json").exists() else None}
+json.dump(summary, open(WORK / f"{TAG}_summary.json", "w"), indent=1)
+with open(WORK / f"{TAG}_summary.csv", "w") as f:
+    f.write("run," + ",".join(keys) + "\n")
+    for r in rows: f.write(r["run"] + "," + ",".join(str(r[k]) for k in keys) + "\n")
+    f.write("mean," + ",".join(str(agg[k]["mean"]) for k in keys) + "\n")
+    f.write("std," + ",".join(str(agg[k]["std"]) for k in keys) + "\n")
+print("\n=== mean +- std over", len(rows), "seeds ===")
+for k in ["val_mask_mAP50_95", "test_mask_mAP50", "test_mask_mAP50_95", "test_mIoU", "test_official_mask_mAP50_95",
+          "params_M", "GFLOPs_640"]:
+    print(f"{k:30s} {agg[k]['mean']:.4f} +- {agg[k]['std']:.4f}")
+
+# one zip to download: weights, logs, metrics, plots (no images)
+out = WORK / f"{TAG}_results"; shutil.rmtree(out, ignore_errors=True); out.mkdir()
+for p in [WORK / f"{TAG}_summary.json", WORK / f"{TAG}_summary.csv", WORK / f"{TAG}_env.json", *WORK.glob(f"{TAG}_*.log")]:
+    if p.exists(): shutil.copy(p, out)
+shutil.copytree(WORK / TAG, out / "runs", ignore=shutil.ignore_patterns("last.pt", "*.cache"))
+shutil.make_archive(str(out), "zip", out); print("download:", f"{out}.zip")

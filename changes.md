@@ -25,13 +25,22 @@ Your work fits the challenge only partly. The challenge is **litter segmentation
 - Ask the organisers which test set the jury scores for P4: the official 1,440 tiles or their own.
 - Have a teammate look through `reports/p1/mask_check_*.jpg` too (a second pair of eyes for the 1 point).
 
-### P2. Baseline (5 pts)
-**Already done**
-- YOLO26s-seg (family 2), trained without any foundation model: mask mAP50 0.834, mask mAP50-95 0.678 on the test set.
+### ⏳ P2. Baseline (5 pts) — notebook ready, training to run on Kaggle
+**Ready (Dec 5)**
+- Notebook `kaggle/p2_baseline.ipynb`, 2 cells: `cell1.py` (dependencies, Kaggle-safe) and `p2_run.py` (training + evaluation). The old notebook, which made its own leaky split, was removed.
+- What it does:
+  - YOLO26n-seg (family 2), Ultralytics defaults with no foundation model; only epochs 40, image size 640, batch 32 and the seed are set;
+  - 3 seeds (0, 1, 2), trained in parallel on Kaggle's 2 T4 GPUs;
+  - evaluation on val, the clean test and the official test: mask and box mAP50 and mAP50-95, mAP50-95 per class, mIoU (7 classes), parameters, GFLOPs, model size, then the mean ± std over the seeds;
+  - versions logged in `p2_baseline_env.json`.
+- Smoke-tested on the laptop (1 epoch, 3% of the data): runs end to end. YOLO26n-seg = **3.09 M parameters, 10.4 GFLOPs at 640**.
 
 **To do**
-- Retrain it on the **balanced** dataset. That retrained model is your official baseline.
-- Write one line explaining why you chose this network, its size and its settings.
+1. Kaggle → *Datasets → New dataset* → upload `data/litter_p1_clean_balanced.zip` (Kaggle unzips it).
+2. Import `kaggle/p2_baseline.ipynb` → *Add Input* = that dataset · *Accelerator* = **GPU T4 x2** · *Internet* = **On** → *Run all*.
+3. Download `/kaggle/working/p2_baseline_results.zip` and put it in `results/p2/`.
+4. Report: why YOLO26n (it is the size that runs on the Pi 3B+ with 1 GB of RAM; family 2 is NMS-free, which helps on an embedded board), 640 px (the tile size, and the jury measures at 640), defaults (the rules say "sans modification").
+- Optional, for the +5 bonus: the same notebook with `MODEL=yolo11n-seg.pt` (family 1) gives a second family under the same conditions.
 
 ### P3. Foundation-model contribution (30 pts, the biggest part)
 **Already done (but on the wrong task)**
