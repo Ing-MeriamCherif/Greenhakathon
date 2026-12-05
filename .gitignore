@@ -1,0 +1,77 @@
+# ============================================================
+# Greenathon prep: commit code + small samples only.
+# Heavy data, weights, archives and caches stay local.
+# ============================================================
+
+# ---- Python / environments ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.egg-info/
+
+# ---- Node / Next.js (web/) ----
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+
+# ---- Tooling / OS ----
+.playwright-mcp/
+.vscode/
+.idea/
+.DS_Store
+*.log
+!models/weights/*.log
+
+# ---- Archives (raw downloads, Kaggle outputs) ----
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+
+# ---- Model weights / exported models ----
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.engine
+*.tflite
+*.ncnn.bin
+*.bin
+
+# ---- Raw arrays / rasters ----
+*.npz
+*.npy
+*.tif
+*.tiff
+*.h5
+*.hdf5
+
+# ---- Raw / bulk datasets ----
+samples/_download/
+labeling/weights/
+labeling/drone/images/
+labeling/drone/preview/
+labeling/drone/segments/
+labeling/drone/segments_preview/
+labeling/sentinel2/raw/
+labeling/sentinel2/chips/
+labeling/sentinel2/work/
+
+# ---- Generated outputs ----
+results-Kaggle-yolo/results.zip
+results-Kaggle-yolo/extracted/runs/**/weights/
+reports/guard_demo/
+reports/guard_demo_recover/
+
+# Kept on purpose (small): samples/drone, samples/sentinel2,
+# labeling/drone/masks + split/label txt/json, models/weights/*.json|*.log,
+# Kaggle plots, web/public/data + web-assets/data (demo data).

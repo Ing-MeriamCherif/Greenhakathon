@@ -1,0 +1,31 @@
+train torch.Size([86, 4, 256, 256]) val torch.Size([18, 4, 256, 256])
+ep 10 loss 0.916 val mIoU 0.378 meadow IoU 0.286 (best 0.505)
+ep 20 loss 0.854 val mIoU 0.600 meadow IoU 0.676 (best 0.673)
+ep 30 loss 0.832 val mIoU 0.402 meadow IoU 0.426 (best 0.673)
+ep 40 loss 0.928 val mIoU 0.389 meadow IoU 0.318 (best 0.677)
+ep 50 loss 0.710 val mIoU 0.706 meadow IoU 0.687 (best 0.706)
+ep 60 loss 0.774 val mIoU 0.519 meadow IoU 0.612 (best 0.709)
+ep 70 loss 0.747 val mIoU 0.498 meadow IoU 0.589 (best 0.709)
+ep 80 loss 0.722 val mIoU 0.642 meadow IoU 0.675 (best 0.709)
+ep 90 loss 0.753 val mIoU 0.596 meadow IoU 0.664 (best 0.709)
+ep 100 loss 0.705 val mIoU 0.451 meadow IoU 0.476 (best 0.709)
+ep 110 loss 0.720 val mIoU 0.648 meadow IoU 0.673 (best 0.709)
+ep 120 loss 0.703 val mIoU 0.639 meadow IoU 0.673 (best 0.709)
+ep 130 loss 0.688 val mIoU 0.546 meadow IoU 0.636 (best 0.709)
+ep 140 loss 0.681 val mIoU 0.591 meadow IoU 0.666 (best 0.709)
+ep 150 loss 0.669 val mIoU 0.579 meadow IoU 0.662 (best 0.709)
+{
+ "val_mIoU": 0.7086,
+ "val_pixel_acc": 0.7959,
+ "IoU": {
+  "meadow": 0.6929,
+  "bare_seabed": 0.2495,
+  "deep_or_turbid": 0.9028,
+  "land": 0.9895
+ },
+ "train_chips": 86,
+ "val_chips": 18,
+ "val_scenes_unseen": true,
+ "epochs": 150,
+ "note": "labels are cluster-based, assigned by eye; meadow = dark vegetated seabed (0-15 m), not expert-validated"
+}

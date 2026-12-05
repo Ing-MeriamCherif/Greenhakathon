@@ -1,0 +1,16 @@
+{
+ "val_mIoU_present_classes": 0.8832,
+ "val_pixel_acc": 0.9474,
+ "IoU": {
+  "sand": 0.9444,
+  "rock": 0.9206,
+  "water": null,
+  "posidonia_dead": 0.8335,
+  "posidonia_live": null,
+  "other": 0.8342
+ },
+ "train_images": 160,
+ "val_images": 30,
+ "epochs": 60,
+ "note": "val masks are machine-made labels (SAM2 + DINOv2 + hand cells), not expert ground truth"
+}
