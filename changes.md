@@ -42,20 +42,19 @@ Your work fits the challenge only partly. The challenge is **litter segmentation
 4. Report: why YOLO26n (it is the size that runs on the Pi 3B+ with 1 GB of RAM; family 2 is NMS-free, which helps on an embedded board), 640 px (the tile size, and the jury measures at 640), defaults (the rules say "sans modification").
 - Optional, for the +5 bonus: the same notebook with `MODEL=yolo11n-seg.pt` (family 1) gives a second family under the same conditions.
 
-### P3. Foundation-model contribution (30 pts, the biggest part)
-**Already done (but on the wrong task)**
-- SAM2 and DINOv2 are already set up and working, in `labeling/scripts/sam_segments.py` and `drone_autolabel.py`.
-- You used them for the sand/rock/Posidonia labels, which the jury doesn't score.
+### ⏳ P3. Foundation-model contribution (30 pts) — SAM 2 labels made, training to run on Kaggle
+**Done (Dec 5)**
+- **Contribution:** agreement-gated SAM 2 refinement of the train masks (`p3/sam_refine.py`). SAM 2.1-tiny is prompted with the box of each annotator polygon. Its mask is kept only if IoU with the annotator ≥ 0.75 and it forms one clean piece; otherwise the annotator's polygon stays.
+- **Why gated:** on 150 images, the median IoU between SAM 2 and the annotators is 0.90. SAM 2 is tighter around caps and bottles but sometimes fragments fabrics, and the val/test labels keep the annotators' style.
+- **Result:** 18,294 of 19,302 train outlines refined (94.8%); 982 kept (low agreement), 26 kept (fragmented); 39 min on the RTX 3050. Labels in `data/litter_p3_sam_labels/` (zip: `data/litter_p3_sam_labels.zip`, 5.6 MB). Stats in `refine_stats.json`, examples in `refine_examples.jpg`.
+- **Notebooks** (same 2 cells and settings as P2, tested on the laptop):
+  - `kaggle/p3_sam.ipynb`: P3, 3 seeds. Inputs: the P1 dataset + the labels zip.
+  - `kaggle/ablation_no_balancing.ipynb`: the ablation row without copy-paste balancing, 1 seed. Input: the P1 dataset.
 
 **To do**
-- Point them at the **litter** instead. Some options:
-  - SAM2 refines the dataset's rough polygons into sharper masks.
-  - Grounding DINO plus SAM2 pseudo-label litter the dataset missed. Your own README notes that unlabelled litter stays as background.
-  - Distil DINOv2 into the YOLO backbone.
-- Then build:
-  - an ablation table: baseline, then baseline + each contribution;
-  - **3 to 5 seeds**, with mean and standard deviation;
-  - a short argument for why this suits drone images (tiny objects, so the P2 head or SAHI tiling).
+- Run P3 and the ablation on Kaggle, then the gain (P3 − P2), the ablation table (no balancing → + balancing → + SAM 2), mean ± std and the charts.
+- Final model: the P3 settings at 80 epochs, 1 seed (for P4 and the Pi).
+- Report: place the method against the state of the art (SAM-based label refinement) and explain why it suits drone images (thin and shiny objects on sand, generous hand outlines).
 
 ### P4. Test set (10 pts)
 **Already done**
