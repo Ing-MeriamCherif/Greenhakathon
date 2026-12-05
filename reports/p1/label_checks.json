@@ -1,0 +1,62 @@
+{
+ "counts": {
+  "objects": 25789,
+  "double_label_same_class": 35,
+  "tiny_under_16px": 6,
+  "double_label_conflicting_class": 20
+ },
+ "examples": {
+  "double_label_same_class": [
+   "train/frame_1068_patch_2880_640_jpg.rf.225a6c1b2e2e15bfdeb8520ca9a5a4e3.jpg",
+   "train/frame_1068_patch_2880_640_jpg.rf.225a6c1b2e2e15bfdeb8520ca9a5a4e3.jpg",
+   "train/frame_1068_patch_2880_640_jpg.rf.28046447d417b5e287acd7ffbcf06cc2.jpg",
+   "train/frame_1068_patch_2880_640_jpg.rf.28046447d417b5e287acd7ffbcf06cc2.jpg",
+   "train/frame_1140_patch_1600_0_jpg.rf.68f0392a6a55a7b665f95bf943cbedee.jpg",
+   "train/frame_1140_patch_1600_0_jpg.rf.7e197de9ed097659073d78fd50766013.jpg",
+   "train/frame_1140_patch_1600_0_jpg.rf.ce8f91914c48fc5b66f26393ccb4330a.jpg",
+   "train/frame_1140_patch_1600_960_jpg.rf.7c054f3b812687b6b0a5ad2c2eb89723.jpg",
+   "train/frame_1140_patch_1600_960_jpg.rf.ad47f1519c6ceaea91b29865914d40f3.jpg",
+   "train/frame_1182_patch_1280_1280_jpg.rf.398bde91f7ce22dc59368e18e0bd8ab7.jpg",
+   "train/frame_1182_patch_1280_1280_jpg.rf.b8aae0bc842043b435ccd83618975156.jpg",
+   "train/frame_1182_patch_1280_1280_jpg.rf.b9393806d93a16905806e867fd4eeade.jpg",
+   "train/frame_3069_patch_0_0_jpg.rf.2e61aa961181ad77399c1a802c83ef45.jpg",
+   "train/frame_3069_patch_0_0_jpg.rf.b0303a6a1fa0c3d2aaabe0a9e730b2bc.jpg",
+   "train/frame_4449_patch_1280_0_jpg.rf.03c4ef42369ee9e254386a250370ffdc.jpg",
+   "train/frame_4449_patch_1280_0_jpg.rf.5f966e181fbd889dd5114fe2986c73d6.jpg",
+   "train/frame_6765_patch_960_320_jpg.rf.88126ef077b238b4fe748058d62ce705.jpg",
+   "train/renamed_DJI_0397_tile_3_8_jpg.rf.5160212ae6b34f833bb06ab20859837f.jpg",
+   "train/renamed_DJI_0397_tile_3_8_jpg.rf.c913e588915ad35dbe225d2946b141da.jpg",
+   "val/renamed_DJI_0389_tile_3_2_jpg.rf.0942b0779c6d94dc44539dfdf8fe84df.jpg"
+  ],
+  "tiny_under_16px": [
+   "frame_108_patch_0_1280_jpg.rf.1a6e07c45a92fb2a99e9a1ca72fb6b26.jpg",
+   "frame_108_patch_0_1280_jpg.rf.d206a02d7b043254989b6fbf7b76aa6b.jpg",
+   "frame_1206_patch_1280_320_jpg.rf.4564c3dbdaa95c4fbdb2c0c82f184cd4.jpg",
+   "frame_1206_patch_1280_320_jpg.rf.6ccbf001434c839171b6bd3d37f21323.jpg",
+   "frame_108_patch_0_1280_jpg.rf.78bc3a11cab8f12dd2e8d75ec1d02107.jpg",
+   "frame_1206_patch_1280_320_jpg.rf.7515499ddde49cb92202e39d23d8381b.jpg"
+  ],
+  "double_label_conflicting_class": [
+   "train/frame_1152_patch_960_320_jpg.rf.014df39ea4a5c8fda4671a5ce197bc7c.jpg",
+   "train/frame_1152_patch_960_320_jpg.rf.7f4d6aa47c4cf3d049fd4020ef461a13.jpg",
+   "train/frame_1152_patch_960_320_jpg.rf.bea6e7e6a3888c67c68290fc850122dd.jpg",
+   "train/frame_1842_patch_2880_640_jpg.rf.0c30a3d2d32298e744ef63cc7a8de3e6.jpg",
+   "train/frame_1842_patch_2880_640_jpg.rf.685412b4ee056e199879a6eaf84f7f24.jpg",
+   "train/frame_1842_patch_2880_640_jpg.rf.92a7c0bfd049cb9f881e2b9908e7003c.jpg",
+   "train/frame_334_patch_2950_0_jpg.rf.bf551939da4bcac528b499ff7b83197d.jpg",
+   "train/renamed_DJI_0289_tile_6_6_jpg.rf.49ee9050393a679009b84935a8604fda.jpg",
+   "train/renamed_DJI_0289_tile_6_6_jpg.rf.a1d9dbb95e00c680efdf73288664dbb1.jpg",
+   "train/renamed_DJI_0289_tile_6_6_jpg.rf.c23577568672d3bd809c7eb759783646.jpg",
+   "train/renamed_DJI_0395_tile_6_8_jpg.rf.7e034128cd1eb9948fe0d1358e5eb103.jpg",
+   "train/renamed_DJI_0395_tile_6_8_jpg.rf.b4aed42ac642df511494516fe8f9955a.jpg",
+   "train/renamed_DJI_0395_tile_6_8_jpg.rf.d3a261b9c90adeb13f4d25d928978622.jpg",
+   "val/renamed_DJI_0365_tile_2_3_jpg.rf.4f85989036bd89e0799364046fa6a783.jpg",
+   "test/renamed_DJI_0477_tile_3_5_jpg.rf.3492bb080a04729bc54e13d735f743a2.jpg",
+   "test/renamed_DJI_0477_tile_3_5_jpg.rf.4bc99a419123fa3fe689079a8e499dc7.jpg",
+   "test/renamed_DJI_0477_tile_3_5_jpg.rf.4cdab02b8f06e9fe48fe6a097473913e.jpg",
+   "test_official/frame_334_patch_2950_0_jpg.rf.d5527e68667af1872981b63971bd6ce8.jpg",
+   "test_official/frame_334_patch_2950_0_jpg.rf.d9d5108fd7d70f4105911bb62f665718.jpg",
+   "test_official/renamed_DJI_0391_tile_7_9_jpg.rf.8e7636435db527144bda3716826c2179.jpg"
+  ]
+ }
+}

@@ -75,3 +75,8 @@ reports/guard_demo_recover/
 # Kept on purpose (small): samples/drone, samples/sentinel2,
 # labeling/drone/masks + split/label txt/json, models/weights/*.json|*.log,
 # Kaggle plots, web/public/data + web-assets/data (demo data).
+
+# ---- Official dataset and P1 outputs (rebuild with p1/*.py) ----
+dataset-hackathon-official-yolo-26/
+data/litter_p1/
+data/p1_cache/

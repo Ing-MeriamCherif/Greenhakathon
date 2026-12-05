@@ -1,0 +1,359 @@
+{
+ "official_train": {
+  "images": 7624,
+  "objects": 16362,
+  "per_class": {
+   "Cardboard": 1153,
+   "Fabrics": 2014,
+   "Glass": 1607,
+   "Metal": 1080,
+   "Other": 1648,
+   "Plastic": 8018,
+   "Wood": 842
+  },
+  "sizes_small_medium_large": {
+   "Cardboard": [
+    20,
+    680,
+    453
+   ],
+   "Fabrics": [
+    15,
+    1092,
+    907
+   ],
+   "Glass": [
+    51,
+    679,
+    877
+   ],
+   "Metal": [
+    30,
+    454,
+    596
+   ],
+   "Other": [
+    151,
+    1199,
+    298
+   ],
+   "Plastic": [
+    258,
+    4796,
+    2964
+   ],
+   "Wood": [
+    35,
+    530,
+    277
+   ]
+  },
+  "max_over_min": 9.52
+ },
+ "official_valid": {
+  "images": 475,
+  "objects": 1114,
+  "per_class": {
+   "Cardboard": 72,
+   "Fabrics": 160,
+   "Glass": 87,
+   "Metal": 67,
+   "Other": 104,
+   "Plastic": 571,
+   "Wood": 53
+  },
+  "sizes_small_medium_large": {
+   "Cardboard": [
+    1,
+    42,
+    29
+   ],
+   "Fabrics": [
+    5,
+    89,
+    66
+   ],
+   "Glass": [
+    3,
+    35,
+    49
+   ],
+   "Metal": [
+    1,
+    38,
+    28
+   ],
+   "Other": [
+    5,
+    85,
+    14
+   ],
+   "Plastic": [
+    23,
+    363,
+    185
+   ],
+   "Wood": [
+    3,
+    37,
+    13
+   ]
+  },
+  "max_over_min": 10.77
+ },
+ "official_test": {
+  "images": 1440,
+  "objects": 3291,
+  "per_class": {
+   "Cardboard": 237,
+   "Fabrics": 427,
+   "Glass": 283,
+   "Metal": 218,
+   "Other": 328,
+   "Plastic": 1618,
+   "Wood": 180
+  },
+  "sizes_small_medium_large": {
+   "Cardboard": [
+    10,
+    136,
+    91
+   ],
+   "Fabrics": [
+    2,
+    229,
+    196
+   ],
+   "Glass": [
+    10,
+    119,
+    154
+   ],
+   "Metal": [
+    2,
+    91,
+    125
+   ],
+   "Other": [
+    26,
+    237,
+    65
+   ],
+   "Plastic": [
+    52,
+    994,
+    572
+   ],
+   "Wood": [
+    6,
+    106,
+    68
+   ]
+  },
+  "max_over_min": 8.99
+ },
+ "clean_val": {
+  "images": 814,
+  "objects": 1443,
+  "per_class": {
+   "Cardboard": 155,
+   "Fabrics": 118,
+   "Glass": 184,
+   "Metal": 71,
+   "Other": 148,
+   "Plastic": 712,
+   "Wood": 55
+  },
+  "sizes_small_medium_large": {
+   "Cardboard": [
+    5,
+    70,
+    80
+   ],
+   "Fabrics": [
+    0,
+    73,
+    45
+   ],
+   "Glass": [
+    15,
+    76,
+    93
+   ],
+   "Metal": [
+    2,
+    21,
+    48
+   ],
+   "Other": [
+    3,
+    113,
+    32
+   ],
+   "Plastic": [
+    2,
+    296,
+    414
+   ],
+   "Wood": [
+    0,
+    36,
+    19
+   ]
+  },
+  "max_over_min": 12.95
+ },
+ "clean_test": {
+  "images": 803,
+  "objects": 1751,
+  "per_class": {
+   "Cardboard": 143,
+   "Fabrics": 214,
+   "Glass": 127,
+   "Metal": 86,
+   "Other": 180,
+   "Plastic": 886,
+   "Wood": 115
+  },
+  "sizes_small_medium_large": {
+   "Cardboard": [
+    0,
+    80,
+    63
+   ],
+   "Fabrics": [
+    3,
+    125,
+    86
+   ],
+   "Glass": [
+    0,
+    51,
+    76
+   ],
+   "Metal": [
+    0,
+    27,
+    59
+   ],
+   "Other": [
+    21,
+    137,
+    22
+   ],
+   "Plastic": [
+    35,
+    539,
+    312
+   ],
+   "Wood": [
+    10,
+    66,
+    39
+   ]
+  },
+  "max_over_min": 10.3
+ },
+ "clean_train_before_balancing": {
+  "images": 5894,
+  "objects": 13221,
+  "per_class": {
+   "Cardboard": 837,
+   "Fabrics": 1768,
+   "Glass": 1270,
+   "Metal": 901,
+   "Other": 1351,
+   "Plastic": 6419,
+   "Wood": 675
+  },
+  "sizes_small_medium_large": {
+   "Cardboard": [
+    16,
+    536,
+    285
+   ],
+   "Fabrics": [
+    17,
+    941,
+    810
+   ],
+   "Glass": [
+    32,
+    531,
+    707
+   ],
+   "Metal": [
+    29,
+    401,
+    471
+   ],
+   "Other": [
+    132,
+    978,
+    241
+   ],
+   "Plastic": [
+    193,
+    4024,
+    2202
+   ],
+   "Wood": [
+    26,
+    429,
+    220
+   ]
+  },
+  "max_over_min": 9.51
+ },
+ "clean_train_balanced": {
+  "images": 7086,
+  "objects": 19304,
+  "per_class": {
+   "Cardboard": 2140,
+   "Fabrics": 2141,
+   "Glass": 2179,
+   "Metal": 2145,
+   "Other": 2140,
+   "Plastic": 6419,
+   "Wood": 2140
+  },
+  "sizes_small_medium_large": {
+   "Cardboard": [
+    37,
+    1312,
+    791
+   ],
+   "Fabrics": [
+    24,
+    1117,
+    1000
+   ],
+   "Glass": [
+    47,
+    918,
+    1214
+   ],
+   "Metal": [
+    58,
+    956,
+    1131
+   ],
+   "Other": [
+    217,
+    1550,
+    373
+   ],
+   "Plastic": [
+    193,
+    4024,
+    2202
+   ],
+   "Wood": [
+    101,
+    1415,
+    624
+   ]
+  },
+  "max_over_min": 3.0
+ }
+}
