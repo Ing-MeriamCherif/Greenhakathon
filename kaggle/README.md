@@ -56,3 +56,11 @@ Same cell 2 and settings as P2; the top of the cell sets `LABELS=litter_p3_sam_l
 - `folder litter_p3_sam_labels/train/labels not found`: the labels dataset is not attached.
 
 The notebook builds a working copy of the dataset in `/kaggle/working/data_p3_sam` (images as links, train labels from the refined set, val/test labels unchanged). Timing and outputs are as for P2, with the prefix `p3_sam_`.
+
+## Ablation without balancing: `ablation_no_balancing.ipynb`
+
+Same cell 2 and settings as P2, with `NO_CP=1`, `TAG=abl_no_balancing` and 1 seed.
+- Input: the P1 dataset only.
+- Train uses the 5,894 original images: the 1,192 copy-paste images (`cp_*`) are left out through a train list; val and test are unchanged.
+- Output check: `ablation without balancing: 5894 train images (no copy-paste)`.
+- With one seed on 4 CPU cores, expect about 4–5 min per epoch.
