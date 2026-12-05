@@ -80,3 +80,6 @@ reports/guard_demo_recover/
 dataset-hackathon-official-yolo-26/
 data/litter_p1/
 data/p1_cache/
+
+# ---- P3: SAM 2 refined train labels (7,086 files, rebuild with p3/sam_refine.py; Kaggle input = the zip) ----
+data/litter_p3_sam_labels/train/

@@ -23,9 +23,36 @@ ymls = [p for p in ROOT.rglob("data.yaml") if (p.parent / "test_official").is_di
 assert ymls, f"litter_p1/data.yaml not found under {ROOT}: add the dataset made from litter_p1_clean_balanced.zip"
 DATA = ymls[0].resolve(); D = DATA.parent
 
+# --- 1b. (P3) LABELS = name of a folder holding refined train/labels (e.g. litter_p3_sam_labels): build a working copy
+#         of the dataset = same images (symlinks) + those train labels; val/test labels stay the official ones
+LABELS = os.environ.get("LABELS", "")
+if LABELS:
+    cand = [p for p in ROOT.rglob(LABELS) if (p / "train" / "labels").is_dir()]
+    assert cand, f"folder {LABELS}/train/labels not found under {ROOT}: add the labels dataset as input"
+    NEW = WORK / f"data_{TAG}"; shutil.rmtree(NEW, ignore_errors=True)
+    for s in ["train", "val", "test", "test_official"]:
+        (NEW / s / "images").mkdir(parents=True); (NEW / s / "labels").mkdir(parents=True)
+        for img in (D / s / "images").iterdir():
+            os.symlink(img, NEW / s / "images" / img.name)
+        shutil.copytree(cand[0] / "train" / "labels" if s == "train" else D / s / "labels", NEW / s / "labels", dirs_exist_ok=True)
+    shutil.copy(DATA, NEW / "data.yaml")
+    n_lab = len(list((NEW / "train" / "labels").glob("*.txt")))
+    assert n_lab == len(list((NEW / "train" / "images").iterdir())), "refined labels do not match the train images"
+    print(f"P3 dataset: train labels from {cand[0]} ({n_lab} files), val/test labels unchanged")
+    DATA = NEW / "data.yaml"; D = NEW
 for s in ["train", "val", "test", "test_official"]:
     print(f"{s:14s} {len(list((D / s / 'images').iterdir())):5d} images")
 assert len(list((D / "train" / "images").glob("cp_*"))) > 0, "train has no copy-paste images: wrong dataset version?"
+
+# --- 1c. (ablation) NO_CP=1: train without the copy-paste balancing images (same val/test)
+NO_CP = os.environ.get("NO_CP") == "1"
+if NO_CP:
+    import yaml as _y
+    lst = WORK / f"train_nocp_{TAG}.txt"
+    lst.write_text("\n".join(str(p) for p in sorted((D / "train" / "images").iterdir()) if not p.name.startswith("cp_")) + "\n")
+    cfg = _y.safe_load(open(DATA)); cfg.update({"path": str(D), "train": str(lst)})
+    DATA = WORK / f"data_nocp_{TAG}.yaml"; _y.safe_dump(cfg, open(DATA, "w"), sort_keys=False)
+    print(f"ablation without balancing: {len(lst.read_text().splitlines())} train images (no copy-paste)")
 
 # --- 2. versions, for reproducibility (P7)
 import ultralytics

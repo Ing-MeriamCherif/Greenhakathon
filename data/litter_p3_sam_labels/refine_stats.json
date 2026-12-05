@@ -1,0 +1,57 @@
+{
+ "objects": 19302,
+ "replaced": 18294,
+ "kept_low_iou": 982,
+ "kept_fragmented": 26,
+ "kept_small": 0,
+ "per_class": {
+  "Cardboard": {
+   "objects": 2140,
+   "replaced": 2080
+  },
+  "Fabrics": {
+   "objects": 2141,
+   "replaced": 1992
+  },
+  "Glass": {
+   "objects": 2179,
+   "replaced": 2130
+  },
+  "Metal": {
+   "objects": 2145,
+   "replaced": 2129
+  },
+  "Other": {
+   "objects": 2138,
+   "replaced": 1878
+  },
+  "Plastic": {
+   "objects": 6419,
+   "replaced": 6096
+  },
+  "Wood": {
+   "objects": 2140,
+   "replaced": 1989
+  }
+ },
+ "iou_hist": [
+  0,
+  0,
+  5,
+  6,
+  28,
+  117,
+  349,
+  1427,
+  6142,
+  11228
+ ],
+ "replaced_share": 0.9478,
+ "settings": {
+  "iou_min": 0.75,
+  "piece_min": 0.9,
+  "sam": "labeling/weights/sam2.1_t.pt",
+  "prompt": "box of the annotator polygon"
+ },
+ "minutes": 39.0
+}
