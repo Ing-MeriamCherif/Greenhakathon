@@ -86,6 +86,37 @@ yaml.safe_dump({"path": str(D), "train": "train/images", "val": "val/images", "t
                 "names": dict(enumerate(NAMES))}, open(off, "w"), sort_keys=False)
 
 
+def read_gt(img):
+    lab = D / Path(img).parent.parent.name / "labels" / (Path(img).stem + ".txt")
+    out = []
+    if lab.exists():
+        for l in lab.read_text().split("\n"):
+            v = l.split()
+            if len(v) >= 7: out.append((int(v[0]), np.array(v[1:], float).reshape(-1, 2)))
+    return out
+
+
+def miou(model, split):
+    """Semantic IoU per litter class over all pixels of the split (background excluded from the mean)."""
+    inter = np.zeros(7); union = np.zeros(7)
+    imgs = sorted((D / split / "images").iterdir())
+    for i in range(0, len(imgs), 32):
+        for img, r in zip(imgs[i:i + 32], model.predict([str(p) for p in imgs[i:i + 32]], imgsz=640, conf=CONF_MIOU,
+                                                         device=dev, verbose=False, retina_masks=True)):
+            h, w = r.orig_shape; gt = np.zeros((h, w), np.uint8); pr = np.zeros((h, w), np.uint8)
+            for c, pts in read_gt(img):
+                cv2.fillPoly(gt, [np.round(pts * [w, h]).astype(np.int32)], c + 1)
+            if r.masks is not None:
+                order = np.argsort(r.boxes.conf.cpu().numpy())          # most confident painted last
+                m = r.masks.data.cpu().numpy() > 0.5; cl = r.boxes.cls.cpu().numpy().astype(int)
+                for k in order: pr[m[k]] = cl[k] + 1
+            for c in range(7):
+                g, p = gt == c + 1, pr == c + 1
+                inter[c] += (g & p).sum(); union[c] += (g | p).sum()
+    iou = np.where(union > 0, inter / np.maximum(union, 1), np.nan)
+    return float(np.nanmean(iou)), {NAMES[c]: round(float(iou[c]), 4) for c in range(7)}
+
+
 runs = sorted(glob.glob(str(WORK / TAG / "*" / "weights" / "best.pt")))
 assert runs, "no trained run found: run cell 2 first"
 rows = []
@@ -100,5 +131,7 @@ for w in runs:
         row[f"{split}_mask_mAP50"] = round(float(m.seg.map50), 4); row[f"{split}_mask_mAP50_95"] = round(float(m.seg.map), 4)
         row[f"{split}_box_mAP50"] = round(float(m.box.map50), 4); row[f"{split}_box_mAP50_95"] = round(float(m.box.map), 4)
         row[f"{split}_mask_mAP50_95_per_class"] = {NAMES[c]: round(float(m.seg.maps[c]), 4) for c in range(7)}
+    for split in ["test", "test_official"]:
+        row[f"{split}_mIoU"], row[f"{split}_IoU_per_class"] = miou(model, split)
     rows.append(row); print(json.dumps(row, indent=1))
 
