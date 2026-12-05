@@ -151,7 +151,7 @@ def main():
     print(f"max/min ratio: before {before.max() / before.min():.1f} -> after {after.max() / after.min():.1f}")
     (OUT / "data.yaml").write_text(
         "# TUN-MED-MAR-UAV-LITTER, leakage-free split (p1/make_split.py + gate.py) + copy-paste balanced train (p1/balance.py)\n"
-        "path: .\ntrain: train/images\nval: val/images\ntest: test/images\n"
+        "train: train/images\nval: val/images\ntest: test/images\n"
         "# official Roboflow test, kept apart (leaks with official train): test_official/images\n"
         "names:\n" + "".join(f"  {k}: {n}\n" for k, n in enumerate(NAMES)))
     json.dump(dict(seed=a.seed, ratio=a.ratio, target=target, per_image=a.per_image, bg_reuse=a.bg_reuse,
