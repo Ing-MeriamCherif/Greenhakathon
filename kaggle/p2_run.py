@@ -152,3 +152,9 @@ for k in ["val_mask_mAP50_95", "test_mask_mAP50", "test_mask_mAP50_95", "test_mI
           "params_M", "GFLOPs_640"]:
     print(f"{k:30s} {agg[k]['mean']:.4f} +- {agg[k]['std']:.4f}")
 
+# one zip to download: weights, logs, metrics, plots (no images)
+out = WORK / f"{TAG}_results"; shutil.rmtree(out, ignore_errors=True); out.mkdir()
+for p in [WORK / f"{TAG}_summary.json", WORK / f"{TAG}_summary.csv", WORK / f"{TAG}_env.json", *WORK.glob(f"{TAG}_*.log")]:
+    if p.exists(): shutil.copy(p, out)
+shutil.copytree(WORK / TAG, out / "runs", ignore=shutil.ignore_patterns("last.pt", "*.cache"))
+shutil.make_archive(str(out), "zip", out); print("download:", f"{out}.zip")
