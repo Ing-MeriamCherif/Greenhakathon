@@ -64,6 +64,8 @@ def main():
                     st["kept_small"] += 1; out_lines.append(line); continue
                 out_lines.append(f"{c} " + " ".join(f"{x / 640:.5f} {y / 640:.5f}" for x, y in poly))
                 st["replaced"] += 1; st["per_class"][NAMES[c]]["replaced"] += 1
+                if len(examples) < 12 and 0.75 <= iou < 0.88 and k % 7 == 0:
+                    examples.append((p, q, poly, NAMES[c], iou))
         (OUT / "train" / "labels" / (p.stem + ".txt")).write_text("\n".join(out_lines) + ("\n" if out_lines else ""))
         if k % 500 == 0:
             el = time.time() - t0
@@ -73,6 +75,18 @@ def main():
     st["settings"] = {"iou_min": a.iou_min, "piece_min": a.piece_min, "sam": a.sam, "prompt": "box of the annotator polygon"}
     st["minutes"] = round((time.time() - t0) / 60, 1)
     json.dump(st, open(OUT / "refine_stats.json", "w"), indent=1); print(json.dumps(st, indent=1))
+    tiles = []
+    for p, q, poly, name, iou in examples:
+        im = cv2.imread(str(p)); cv2.polylines(im, [q], True, (0, 255, 0), 2); cv2.polylines(im, [poly], True, (255, 0, 255), 2)
+        x, y, w, h = cv2.boundingRect(q); m = 30
+        crop = cv2.resize(im[max(0, y - m):min(640, y + h + m), max(0, x - m):min(640, x + w + m)], (260, 260))
+        cv2.putText(crop, f"{name} IoU {iou:.2f}", (4, 18), 0, 0.5, (255, 255, 255), 2); tiles.append(crop)
+    if tiles:
+        while len(tiles) % 4: tiles.append(np.zeros_like(tiles[0]))
+        grid = np.vstack([np.hstack(tiles[i:i + 4]) for i in range(0, len(tiles), 4)])
+        head = np.zeros((30, grid.shape[1], 3), np.uint8)
+        cv2.putText(head, "green = annotator   magenta = SAM 2 (accepted: IoU >= 0.75, one clean piece)", (6, 21), 0, 0.55, (255, 255, 255), 1)
+        cv2.imwrite(str(OUT / "refine_examples.jpg"), np.vstack([head, grid]))
 
 
 if __name__ == "__main__":
