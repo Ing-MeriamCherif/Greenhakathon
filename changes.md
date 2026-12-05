@@ -4,15 +4,26 @@ Your work fits the challenge only partly. The challenge is **litter segmentation
 
 ## Step by step
 
-### P1. Dataset (5 pts)
-**Already done**
-- The dataset is on disk: 2,946 training images and 179 test images, 7 classes.
-- On Kaggle, training and validation were split by source photo, so tiles from one photo never end up on both sides. The 179 test images were held back as unseen.
+### ✅ P1. Dataset (5 pts) — DONE (Dec 5)
+**Changes made**
+- **Official dataset** unzipped to `dataset-hackathon-official-yolo-26/official/`: 9,539 drone tiles, 7 classes. The old copy (`samples/_download`, a third of it, same labels) was archived.
+- Split lists in `data/p1_split/*.txt` use paths relative to the project root: run the scripts from there.
+- **Data leakage handled:** the official split leaks (1,423 of the 1,440 test tiles share a photo or frame with train). New split grouped by source photo and neighbouring frames, with a gap: `p1/make_split.py`, output in `data/p1_split/`.
+  - Clean train 5,894 / val 814 / test 803 images; 588 tiles (7.3%) dropped by the gap.
+  - The official test (1,440) is kept apart and never trained on.
+- **Leakage gate** `p1/gate.py`: 0 shared sources, 0 neighbours, 0 near-duplicates (plain or rotated copies) → **PASS**, also on the final balanced dataset.
+- **Balancing (mandatory)** by copy-paste of rare-class objects, train only (`p1/balance.py`): max/min ratio **9.5 → 3.0**. Every class ≥ 2,140 objects; Plastic stays 6,419; 1,192 copy-paste tiles added.
+- **Final training dataset:** `data/litter_p1/` (`data.yaml`, train / val / test / test_official, `balance_manifest.json`, `lists/train_original.txt` for the ablation without balancing).
+- **Statistics and mask check** (`p1/stats_and_check.py`), in `reports/p1/`:
+  - `class_counts.png` (before/after), `splits.png`, `object_sizes.png`;
+  - `label_checks.json`: 0 broken polygons, 6 tiny ones, 55 double labels, about 0.2% of the objects, kept as published;
+  - 4 `mask_check_*.jpg` sheets and `copy_paste_check.jpg`, reviewed by eye.
+- **Write-up for the report:** `reports/p1/P1_summary.md` (method, tables, reproduce commands).
+- `.gitignore`: the dataset folders `dataset-hackathon-official-yolo-26/`, `data/litter_p1/` and `data/p1_cache/` stay out of git.
 
-**To do**
-- **Balancing is mandatory and you haven't done it.** The classes are very uneven: Plastic has 1,549 objects, Metal 73, Glass 175, Cardboard 187. Add oversampling or copy-paste of the rare classes, or class weights. Show the class counts before and after, and train only on the balanced set.
-- **Check the source.** Your copy comes from the Roboflow project `rabie1996/base-kqfkj` v4, but the official link in the PDF is `anas-aouadi-28tuc/...`. Confirm they are the same images.
-- **Mask check (1 pt).** Add a few images with the masks drawn on top.
+**Still open**
+- Ask the organisers which test set the jury scores for P4: the official 1,440 tiles or their own.
+- Have a teammate look through `reports/p1/mask_check_*.jpg` too (a second pair of eyes for the 1 point).
 
 ### P2. Baseline (5 pts)
 **Already done**
@@ -86,13 +97,16 @@ Your work fits the challenge only partly. The challenge is **litter segmentation
 - **+10, simulated drone mission:** reuse your edge replay mode. Slide a "flight" over a large image tile by tile, on the Pi.
 
 ## Drop, or keep only as a slide
+**Done (Dec 5):** all of this was moved, not deleted, to `../greenathon-prep-archive/` (same folder layout, 2.4 GB). The old Pi server (`edge/`) and the web console are there too: P5 gets a new litter-only Pi server.
+**Cleanup (Dec 5, after P1):** the official dataset zip and the fingerprint cache were deleted (both can be recreated). The old leaky Kaggle run (`results-Kaggle-yolo/`) and the old model (`litter_yolo26s-seg.pt`) were moved to the archive. The project now holds only the official data, the P1 outputs and the code.
+
 - **Sentinel-2 meadow model**: completely off-topic.
 - **Coast segmentation and PosidoniaGuard** (MACHINE/HUMAN/PROTECT zones, GeoJSON): not scored. At most one "impact" slide at the end of the pitch.
 - **Business pitch** (hotels, NeptuTherm, investors): the jury scores method and results.
 - **3D website sections** (Atlas, Descent, Paradox…): freeze them. Keep only the Live · Pi console for the demo.
 
 ## Order of work
-1. Balance the data, then retrain the baseline on Kaggle (YOLO26n and s).
+1. ~~Balance the data~~ (done, P1), then retrain the baseline on Kaggle (YOLO26n and s) on `data/litter_p1`.
 2. Train the SAM2 or Grounding DINO contribution, with 3 seeds.
 3. Export the COCO JSON, then submit.
 4. Do the INT8 NCNN export at 640 and benchmark on the Pi with the wattmeter.
