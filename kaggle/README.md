@@ -42,3 +42,17 @@ All training runs on Kaggle (2 × T4). Every notebook has the same two cells:
 | `FRACTION` | `1.0` | below 1 only for a quick smoke test |
 | `TAG` | `p2_baseline` | prefix of every output file |
 | `CONF_MIOU` | `0.25` | confidence threshold for the mIoU |
+
+## P3 SAM 2 labels: `p3_sam.ipynb`
+
+Same cell 2 and settings as P2; the top of the cell sets `LABELS=litter_p3_sam_labels` and `TAG=p3_sam`.
+
+**Inputs (2)**
+- the P1 dataset (as for P2);
+- a second Kaggle dataset made from `data/litter_p3_sam_labels.zip` (5.6 MB, the refined train labels).
+
+**Check at the start of the output**
+- `P3 dataset: train labels from ... (7086 files), val/test labels unchanged`: the refined labels are in use.
+- `folder litter_p3_sam_labels/train/labels not found`: the labels dataset is not attached.
+
+The notebook builds a working copy of the dataset in `/kaggle/working/data_p3_sam` (images as links, train labels from the refined set, val/test labels unchanged). Timing and outputs are as for P2, with the prefix `p3_sam_`.
