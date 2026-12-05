@@ -65,6 +65,10 @@ def main():
                 out_lines.append(f"{c} " + " ".join(f"{x / 640:.5f} {y / 640:.5f}" for x, y in poly))
                 st["replaced"] += 1; st["per_class"][NAMES[c]]["replaced"] += 1
         (OUT / "train" / "labels" / (p.stem + ".txt")).write_text("\n".join(out_lines) + ("\n" if out_lines else ""))
+        if k % 500 == 0:
+            el = time.time() - t0
+            print(f"{k}/{len(imgs)} images, {el / 60:.1f} min, ~{el / max(k, 1) * (len(imgs) - k) / 60:.0f} min left, "
+                  f"replaced {st['replaced']}/{st['objects']}", flush=True)
     st["replaced_share"] = round(st["replaced"] / max(st["objects"], 1), 4)
     st["settings"] = {"iou_min": a.iou_min, "piece_min": a.piece_min, "sam": a.sam, "prompt": "box of the annotator polygon"}
     st["minutes"] = round((time.time() - t0) / 60, 1)
