@@ -1,0 +1,5 @@
+# phone/: local-only files (re-download or rebuild them, see README.md)
+tools/
+export_work/
+calib.yaml
+test.yaml
