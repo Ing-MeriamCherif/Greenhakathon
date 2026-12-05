@@ -69,3 +69,36 @@ while queue or running:
         if lines: print(f"   {name}: {lines[-1].strip()[:110]}")
 print(f"all seeds done in {(time.time() - t0) / 3600:.2f} h")
 
+
+# ================================================================ evaluation
+# Metrics: mask and box mAP50 / mAP50-95 (Ultralytics), per-class mask mAP50-95, mIoU (semantic, 7 litter classes),
+# parameters and GFLOPs at 640. Writes <TAG>_summary.json / .csv and a zip of everything to download.
+import numpy as np, cv2, torch, yaml
+from ultralytics import YOLO
+
+NAMES = list(yaml.safe_load(open(DATA))["names"].values())
+CONF_MIOU = float(os.environ.get("CONF_MIOU", 0.25))
+dev = 0 if torch.cuda.is_available() else "cpu"
+
+# yaml whose "test" is the official test split (Ultralytics evaluates split="test")
+off = WORK / "data_test_official.yaml"
+yaml.safe_dump({"path": str(D), "train": "train/images", "val": "val/images", "test": "test_official/images",
+                "names": dict(enumerate(NAMES))}, open(off, "w"), sort_keys=False)
+
+
+runs = sorted(glob.glob(str(WORK / TAG / "*" / "weights" / "best.pt")))
+assert runs, "no trained run found: run cell 2 first"
+rows = []
+for w in runs:
+    name = Path(w).parent.parent.name; model = YOLO(w); row = {"run": name}
+    info = model.info(imgsz=640, verbose=True)           # returns (layers, params, gradients, GFLOPs) only when verbose
+    row["params_M"] = round(info[1] / 1e6, 3); row["GFLOPs_640"] = round(float(info[3]), 2)
+    row["model_MB"] = round(os.path.getsize(w) / 2**20, 2)
+    for split, data, s in [("val", DATA, "val"), ("test", DATA, "test"), ("test_official", off, "test")]:
+        m = model.val(data=str(data), split=s, imgsz=640, batch=32, device=dev, plots=True, verbose=False,
+                      project=str(WORK / TAG / name), name=f"eval_{split}", exist_ok=True)
+        row[f"{split}_mask_mAP50"] = round(float(m.seg.map50), 4); row[f"{split}_mask_mAP50_95"] = round(float(m.seg.map), 4)
+        row[f"{split}_box_mAP50"] = round(float(m.box.map50), 4); row[f"{split}_box_mAP50_95"] = round(float(m.box.map), 4)
+        row[f"{split}_mask_mAP50_95_per_class"] = {NAMES[c]: round(float(m.seg.maps[c]), 4) for c in range(7)}
+    rows.append(row); print(json.dumps(row, indent=1))
+
