@@ -44,6 +44,16 @@ for s in ["train", "val", "test", "test_official"]:
     print(f"{s:14s} {len(list((D / s / 'images').iterdir())):5d} images")
 assert len(list((D / "train" / "images").glob("cp_*"))) > 0, "train has no copy-paste images: wrong dataset version?"
 
+# --- 1c. (ablation) NO_CP=1: train without the copy-paste balancing images (same val/test)
+NO_CP = os.environ.get("NO_CP") == "1"
+if NO_CP:
+    import yaml as _y
+    lst = WORK / f"train_nocp_{TAG}.txt"
+    lst.write_text("\n".join(str(p) for p in sorted((D / "train" / "images").iterdir()) if not p.name.startswith("cp_")) + "\n")
+    cfg = _y.safe_load(open(DATA)); cfg.update({"path": str(D), "train": str(lst)})
+    DATA = WORK / f"data_nocp_{TAG}.yaml"; _y.safe_dump(cfg, open(DATA, "w"), sort_keys=False)
+    print(f"ablation without balancing: {len(lst.read_text().splitlines())} train images (no copy-paste)")
+
 # --- 2. versions, for reproducibility (P7)
 import ultralytics
 gpus = torch.cuda.device_count()
