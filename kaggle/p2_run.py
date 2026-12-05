@@ -135,3 +135,20 @@ for w in runs:
         row[f"{split}_mIoU"], row[f"{split}_IoU_per_class"] = miou(model, split)
     rows.append(row); print(json.dumps(row, indent=1))
 
+# mean +- std over seeds for every number
+keys = [k for k, v in rows[0].items() if isinstance(v, (int, float))]
+agg = {k: {"mean": round(float(np.mean([r[k] for r in rows])), 4),
+           "std": round(float(np.std([r[k] for r in rows], ddof=1)) if len(rows) > 1 else 0.0, 4)} for k in keys}
+summary = {"tag": TAG, "runs": rows, "mean_std": agg, "n_seeds": len(rows), "conf_for_mIoU": CONF_MIOU,
+           "env": json.load(open(WORK / f"{TAG}_env.json")) if (WORK / f"{TAG}_env.json").exists() else None}
+json.dump(summary, open(WORK / f"{TAG}_summary.json", "w"), indent=1)
+with open(WORK / f"{TAG}_summary.csv", "w") as f:
+    f.write("run," + ",".join(keys) + "\n")
+    for r in rows: f.write(r["run"] + "," + ",".join(str(r[k]) for k in keys) + "\n")
+    f.write("mean," + ",".join(str(agg[k]["mean"]) for k in keys) + "\n")
+    f.write("std," + ",".join(str(agg[k]["std"]) for k in keys) + "\n")
+print("\n=== mean +- std over", len(rows), "seeds ===")
+for k in ["val_mask_mAP50_95", "test_mask_mAP50", "test_mask_mAP50_95", "test_mIoU", "test_official_mask_mAP50_95",
+          "params_M", "GFLOPs_640"]:
+    print(f"{k:30s} {agg[k]['mean']:.4f} +- {agg[k]['std']:.4f}")
+
