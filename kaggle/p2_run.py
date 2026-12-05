@@ -62,5 +62,10 @@ while queue or running:
             log.close(); del running[dev]
             print(f"[{(time.time() - t0) / 60:5.1f} min] finished {name} (exit {p.returncode})")
             if p.returncode: print(open(WORK / f"{TAG}_{name}.log").read()[-3000:])
+    # progress: last epoch line of each running log
+    for dev, (name, p, log) in running.items():
+        lines = [l for l in open(WORK / f"{TAG}_{name}.log", errors="ignore").read().replace("\r", "\n").split("\n")
+                 if f"/{EPOCHS}" in l]
+        if lines: print(f"   {name}: {lines[-1].strip()[:110]}")
 print(f"all seeds done in {(time.time() - t0) / 3600:.2f} h")
 
