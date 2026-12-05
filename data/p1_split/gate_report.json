@@ -1,0 +1,30 @@
+{
+ "val": {
+  "shared_sources": [],
+  "neighbour_sources": [],
+  "near_duplicates": [],
+  "closest_thumb_sim": 0.936,
+  "closest_polar_sim": 0.925,
+  "images": 814,
+  "pass": true
+ },
+ "test": {
+  "shared_sources": [],
+  "neighbour_sources": [],
+  "near_duplicates": [],
+  "closest_thumb_sim": 0.907,
+  "closest_polar_sim": 0.929,
+  "images": 803,
+  "pass": true
+ },
+ "thresholds": {
+  "thumb": 0.95,
+  "polar": 0.95,
+  "gap": {
+   "frame": 9,
+   "dji": 4,
+   "num": 2
+  }
+ },
+ "PASS": true
+}
