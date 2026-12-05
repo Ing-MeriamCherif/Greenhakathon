@@ -42,6 +42,16 @@ def main_table(runs):
     return lines
 
 
+def per_class_table(a, b):
+    """Mask mAP50-95 per class on the clean test: where the refined labels help or hurt."""
+    names = list(a["runs"][0]["test_mask_mAP50_95_per_class"])
+    mean = lambda s, c: np.mean([r["test_mask_mAP50_95_per_class"][c] for r in s["runs"]])
+    lines = [f"| Class | {LABELS.get(a['tag'], a['tag'])} | {LABELS.get(b['tag'], b['tag'])} | Gain |", "|---|---|---|---|"]
+    for c in names:
+        lines.append(f"| {c} | {mean(a, c):.3f} | {mean(b, c):.3f} | {mean(b, c) - mean(a, c):+.3f} |")
+    return lines
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("summaries", nargs="+"); ap.add_argument("--out", default="reports/p3/ablation.md")
@@ -49,7 +59,8 @@ def main():
     runs = [json.load(open(p)) for p in a.summaries]
     assert len(runs) >= 2, "give at least two summaries"
     md = ["# Ablation (clean test set, mean ± std over seeds)", ""] + main_table(runs) + [
-        "", "Gain: difference of the means; in brackets the standard error of that difference."]
+        "", "Gain: difference of the means; in brackets the standard error of that difference.",
+        "", "## Mask mAP50-95 per class (clean test, mean over seeds)", ""] + per_class_table(runs[-2], runs[-1])
     Path(a.out).parent.mkdir(parents=True, exist_ok=True); Path(a.out).write_text("\n".join(md) + "\n")
     print("\n".join(md)); print("\nwritten:", a.out)
 
