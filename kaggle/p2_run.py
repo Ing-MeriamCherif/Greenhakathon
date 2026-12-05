@@ -38,3 +38,29 @@ json.dump(env, open(WORK / f"{TAG}_env.json", "w"), indent=1); print(json.dumps(
 if gpus == 0 and os.environ.get("ALLOW_CPU") != "1":
     raise SystemExit("NO GPU: Session options -> Accelerator -> GPU T4 x2, then run again.")
 
+# --- 3. one training process per seed, as many at once as there are GPUs
+def cmd(seed, dev):
+    name = f"{Path(MODEL).stem}_seed{seed}"
+    return name, [sys.executable, "-c", (
+        "from ultralytics import YOLO;"
+        f"YOLO({MODEL!r}).train(data={str(DATA)!r}, epochs={EPOCHS}, imgsz={IMGSZ}, batch={BATCH}, seed={seed},"
+        f" deterministic=True, patience={PATIENCE}, fraction={FRACTION}, device={dev!r}, workers=4,"
+        f" project={str(WORK / TAG)!r}, name={name!r}, exist_ok=True, plots=True)")]
+
+queue = list(SEEDS); running = {}; t0 = time.time()
+slots = [0] if gpus <= 1 else list(range(gpus))
+while queue or running:
+    for dev in slots:
+        if dev not in running and queue:
+            seed = queue.pop(0); name, c = cmd(seed, dev if gpus else "cpu")
+            log = open(WORK / f"{TAG}_{name}.log", "w")
+            running[dev] = (name, subprocess.Popen(c, stdout=log, stderr=subprocess.STDOUT), log)
+            print(f"[{(time.time() - t0) / 60:5.1f} min] started {name} on device {dev}")
+    time.sleep(30)
+    for dev, (name, p, log) in list(running.items()):
+        if p.poll() is not None:
+            log.close(); del running[dev]
+            print(f"[{(time.time() - t0) / 60:5.1f} min] finished {name} (exit {p.returncode})")
+            if p.returncode: print(open(WORK / f"{TAG}_{name}.log").read()[-3000:])
+print(f"all seeds done in {(time.time() - t0) / 3600:.2f} h")
+
