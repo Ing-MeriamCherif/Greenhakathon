@@ -60,6 +60,8 @@ def main():
                 piece = (cc == big).astype(np.uint8)
                 cs, _ = cv2.findContours(piece, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
                 poly = cv2.approxPolyDP(max(cs, key=cv2.contourArea), 1.0, True).reshape(-1, 2)
+                if len(poly) < 3 or cv2.contourArea(poly) < 16:
+                    st["kept_small"] += 1; out_lines.append(line); continue
                 out_lines.append(f"{c} " + " ".join(f"{x / 640:.5f} {y / 640:.5f}" for x, y in poly))
                 st["replaced"] += 1; st["per_class"][NAMES[c]]["replaced"] += 1
         (OUT / "train" / "labels" / (p.stem + ".txt")).write_text("\n".join(out_lines) + ("\n" if out_lines else ""))
