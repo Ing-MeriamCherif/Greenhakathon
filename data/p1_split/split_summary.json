@@ -1,0 +1,80 @@
+{
+ "pool": "official train + valid",
+ "pool_images": 8099,
+ "seed": 0,
+ "draws": 3000,
+ "block": {
+  "frame": 60,
+  "dji": 10,
+  "num": 10
+ },
+ "gap": {
+  "frame": 9,
+  "dji": 4,
+  "num": 2
+ },
+ "link_polar": 0.95,
+ "link_thumb": 0.95,
+ "blocks": 168,
+ "near_duplicate_merges": 4,
+ "units": 164,
+ "largest_units": [
+  361,
+  348,
+  277,
+  261,
+  260
+ ],
+ "dropped_by_gap": 588,
+ "splits": {
+  "train": {
+   "images": 5894,
+   "objects": 13221,
+   "Cardboard": 837,
+   "Fabrics": 1768,
+   "Glass": 1270,
+   "Metal": 901,
+   "Other": 1351,
+   "Plastic": 6419,
+   "Wood": 675,
+   "families": {
+    "num": 386,
+    "frame": 4173,
+    "dji": 1335
+   }
+  },
+  "val": {
+   "images": 814,
+   "objects": 1443,
+   "Cardboard": 155,
+   "Fabrics": 118,
+   "Glass": 184,
+   "Metal": 71,
+   "Other": 148,
+   "Plastic": 712,
+   "Wood": 55,
+   "families": {
+    "num": 42,
+    "frame": 591,
+    "dji": 181
+   }
+  },
+  "test": {
+   "images": 803,
+   "objects": 1751,
+   "Cardboard": 143,
+   "Fabrics": 214,
+   "Glass": 127,
+   "Metal": 86,
+   "Other": 180,
+   "Plastic": 886,
+   "Wood": 115,
+   "families": {
+    "num": 100,
+    "frame": 587,
+    "dji": 115,
+    "other": 1
+   }
+  }
+ }
+}
