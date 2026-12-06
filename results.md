@@ -153,6 +153,31 @@ Files: `p2/results_ft_control/`
   - Per class (clean test mAP50-95, P3 final vs control): Metal +4.2, Glass +1.8, Fabrics +1.7, Wood +1.6, Other +1.1; Cardboard and Plastic about equal.
 - **Final model:** P3 final. The seed is chosen on **val**, so seed 0 (val 0.6085; clean test 0.546, mIoU 0.609). Seed 2 has the best test score (0.568), but picking it would mean choosing on the test.
 
+## P4 — Test-set predictions, Karaxis (Dec 6)
+**Model:** P3 final, seed 0 (chosen on val). **File:** `data/p4/deliverables/Karaxis_predictions.json`.
+- **Format:** COCO results, one entry per object: image_id, category_id, segmentation (RLE at full resolution), bbox, score.
+- **Settings:** conf 0.001, NMS IoU 0.7, max 100 objects per image (COCO maxDets).
+- **Scored with pycocotools, as the jury does.** Code: `p4/`.
+
+| COCO tools (pycocotools) | Clean test (803) | Official test (1,440, leaky) |
+|---|---|---|
+| Mask mAP50-95 | **0.522** | 0.704 |
+| Mask mAP50 | 0.663 | 0.875 |
+| Mask mAP75 | 0.582 | 0.802 |
+| Box mAP50-95 | 0.566 | 0.762 |
+| **mIoU** (conf 0.5, chosen on val) | **0.608** | 0.772 |
+
+- **mIoU threshold chosen on val:** swept 0.1–0.8; val mIoU peaks at 0.5 (0.668, vs 0.652 at 0.25). Applied unchanged on test.
+- **Per class, clean test mask mAP50-95:** Glass 0.848 · Metal 0.635 · Plastic 0.632 · Wood 0.468 · Fabrics 0.439 · Cardboard 0.363 · Other 0.270.
+- **COCO tools vs Ultralytics:**
+  - pycocotools gives about 2–3 pts less than Ultralytics' own validator for every model, on masks and boxes alike (P2 seed 0: 0.528 vs 0.560; P3 final seed 0: 0.522 vs 0.546).
+  - The cause is how predictions are matched to objects, not the file: the mIoU agrees (0.577 vs 0.580).
+  - The jury's tool decides, so the report shows both.
+- **Same file format, P2 seed 0 vs P3 final seed 0 (clean test):** mask mAP50-95 0.528 → 0.522 (−0.6), **mIoU at 0.5: 0.573 → 0.608 (+3.5)**.
+- **Image ids:**
+  - without the jury's annotation file: 1..N in file-name order; the map is in `Karaxis_predictions.images.json`;
+  - if the jury gives its COCO file, re-run with `--gt <their file>` (about 30 s): ids and classes are matched by file name and class name.
+
 ## P5 — On the Raspberry Pi 3B+ (first measurement, Dec 5)
 **Setup:** a **1-epoch test model**, not the final one, so the speed and memory numbers are valid but the accuracy is not. 640 px, full pipeline including masks, 15 runs.
 **Caveat:** the Pi was under-voltage (`throttled=0x50005`), so the **CPU was held at 600 MHz instead of 1,400 MHz**.

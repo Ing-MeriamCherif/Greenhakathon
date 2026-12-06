@@ -1,0 +1,61 @@
+{
+ "predictions": "data/p4/final_test_official.json",
+ "objects": 19689,
+ "images": 1440,
+ "mask": {
+  "mAP50_95": 0.7043,
+  "mAP50": 0.8751,
+  "mAP75": 0.8021,
+  "per_class_mAP50_95": {
+   "litter": null,
+   "Cardboard": 0.6797,
+   "Fabrics": 0.6111,
+   "Glass": 0.8472,
+   "Metal": 0.8416,
+   "Other": 0.524,
+   "Plastic": 0.7746,
+   "Wood": 0.6516
+  }
+ },
+ "box": {
+  "mAP50_95": 0.7615,
+  "mAP50": 0.8722,
+  "mAP75": 0.8285,
+  "per_class_mAP50_95": {
+   "litter": null,
+   "Cardboard": 0.7337,
+   "Fabrics": 0.6569,
+   "Glass": 0.8827,
+   "Metal": 0.8723,
+   "Other": 0.6204,
+   "Plastic": 0.8148,
+   "Wood": 0.7498
+  }
+ },
+ "mIoU": {
+  "0.25": {
+   "mIoU": 0.7768,
+   "per_class": {
+    "Cardboard": 0.6742,
+    "Fabrics": 0.7025,
+    "Glass": 0.8731,
+    "Metal": 0.9076,
+    "Other": 0.5905,
+    "Plastic": 0.8417,
+    "Wood": 0.8476
+   }
+  },
+  "0.5": {
+   "mIoU": 0.772,
+   "per_class": {
+    "Cardboard": 0.6802,
+    "Fabrics": 0.6608,
+    "Glass": 0.8781,
+    "Metal": 0.9087,
+    "Other": 0.5834,
+    "Plastic": 0.8453,
+    "Wood": 0.8477
+   }
+  }
+ }
+}
