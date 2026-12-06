@@ -114,12 +114,34 @@ Your work fits the challenge only partly. The challenge is **litter segmentation
 - **Fix the power supply.** The Pi reports `0x50005`, which is under-voltage and throttling. Use a heatsink as well.
 - Your slot is Sunday between 9 h and 12 h.
 
-### P6. AI agents (optional, 10 pts) — decided: light version, after P5
-**Decision (Dec 5):** do it last, once P1–P5 are done, as a light version (target about 6/10 points, 1–2 h):
-- one script that collects the P2 / P3 / ablation result zips and the Pi measurements, then automatically builds the ablation table and the accuracy–latency–energy Pareto chart;
-- a diagram of the workflow.
+### ✅ P6. AI agents (10 pts) — DONE (Dec 6)
+**Decision (Dec 6):** a real LLM agent instead of the light version. Groq `openai/gpt-oss-120b`, ReAct, LangGraph with orchestration, parallel subgraphs and aggregation.
 
-Skip a full n8n agent that launches the Kaggle runs: worth 4 points but too much work for the time left. The notebooks already log every setting and compute the metrics and the mean ± std automatically.
+**Done**
+- **Package and runs:** `p6/agent/` (graph, llm, tools, tracing, viz) and `p6/run.py`. Each run gets its own folder in `p6/runs/`.
+- **Graph:**
+  - planner (ReAct subgraph);
+  - one experiment subgraph per format, run in parallel with `Send`;
+  - aggregate subgraph (latency → tables → Pareto);
+  - analyst (ReAct subgraph), which can ask for a 2nd round;
+  - report.
+- **Full LLM run on the 803 clean-test images:** `p6/runs/20261206_035657_llm_n803/`, 128 s.
+  - The planner called `read_training_results`, then chose 4 formats × 1/2/4 threads (12 experiments), with a reason for each.
+  - The analyst called `read_deploy_results` and wrote the analysis: NCNN FP16 for the phone.
+  - That is 4 Groq calls and about 3,900 tokens.
+- **Run without the LLM** (same graph, rules instead of the LLM): `p6/runs/20261206_035044_nollm_n803/`, 5.8 min. It computed the accuracy, which is cached and reused by every run.
+- **Files written automatically:**
+  - `deploy_results.csv`, `ablation_table.md`, `pareto.png`;
+  - `experiments.jsonl` (all parameters and results);
+  - `trace.jsonl` (every node, tool and LLM call, with timings);
+  - `timeline.png`;
+  - `workflow.png` (subgraphs as clusters) and `workflow.md` (Mermaid from LangGraph);
+  - `run_meta.json` (versions).
+- **Fixes:**
+  - Groq's Cloudflare blocked Python's default `urllib` client (error 1010): we now send our own User-Agent, and fall back to `gpt-oss-120b` if listing the models fails;
+  - the report header now shows the LLM name (it said "none" in the first LLM run; corrected in that run's report).
+
+**Left:** energy axis. Put the phone's wattmeter readings in `p6/watts.json` and re-run (about 2 min, using the cached accuracy).
 
 ### P7. Report and pitch (10 pts)
 
@@ -129,16 +151,26 @@ Skip a full n8n agent that launches the Kaggle runs: worth 4 points but too much
 **Already done**
 - Notes, honest limits and the website.
 
+**Report draft (Dec 6):** `reports/rapport/main.tex` → `main.pdf`, 8 pages, in French, following the grid section by section (see `reports/rapport/README.md`). Still to fill in: the wattmeter values after the jury slot.
+
 **To do**
-- A PDF report of 10 pages at most.
+- A PDF report of 10 pages at most: drafted, to proofread with the team.
 - A file listing the versions, parameters and seeds.
 - The model as `.pt` and `.onnx`.
 - The results of every seed.
 - A 5-minute pitch on the method and the results.
+  - **Deck done (Dec 6):** `reports/slides/CoastEye_pitch.pptx` is the pitch deck: 14 slides + 1 appendix, CoastEye UI theme, fade transitions, BMC included, speaker notes on each slide. `CoastEye_pitch_preview.pdf` is a preview of it, and it is rebuilt from `reports/slides/pptx_src/` with `node build.js`. The older `pitch.html` / `pitch.pdf` are kept as a backup. Still to fill: the board name and the P5 jury measurements (`[ __ ]` boxes on slide 9), and the team members on slide 1.
 
 ### Bonuses (+15)
-- **+5, several network families:** train YOLO11n-seg the same way. Your notebook already supports it.
-- **+10, simulated drone mission:** reuse your edge replay mode. Slide a "flight" over a large image tile by tile, on the Pi.
+- ✅ **+5, several network families — DONE (Dec 6, Meriam):** YOLO11n-seg (family 1) and YOLO12n-seg (family 3) vs YOLO26n-seg (family 2), same conditions, seed 0. Clean test mAP50-95: 0.546 / **0.559** / 0.519. Summary in `multiarch/results/` (pushed), table and chart in `multiarch/report/`, report §8.1, results.md.
+- ✅ **+10, simulated drone mission — DONE (Dec 6):** `sim/` + a new **Mission · sim** tab in the original operator console (`/console/`); the rest of the web UI is unchanged. See `sim/README.md`.
+  - The ground station (FastAPI) flies a simulated quadcopter (lawnmower plan, wind and gusts, GNSS/baro/compass noise, battery, RTH) over a 44.8 × 22.4 m beach built from 98 held-out test tiles (155 GT items).
+  - Board in the loop: an Android phone opens `/board/` (after `adb reverse`) and runs the final model in onnxruntime-web. The model is checked by SHA-256. The JS post-processing is a port of `p5/litter_infer.py`, and parity with Python is verified (`POST /api/parity`: mask IoU 1.00).
+  - The drone's speed adapts to the board: it slows or holds when the buffer is full, or drops photos.
+  - Geo-referencing uses the estimated pose plus ORB co-registration. Detections are merged across photos into one litter map: GeoJSON (WGS84), CSV, mosaic.
+  - Scoring against ground truth: recall, precision, F1, class accuracy, geolocation error, coverage, sustainable speed.
+  - UI: a 3D view (real-imagery beach, procedural quadcopter, camera frustum, footprints, item pins), camera → board tiles, live map, telemetry, report, history.
+  - Still to do: the run on the jury phone, with its numbers on the slide.
 
 ## Drop, or keep only as a slide
 **Done (Dec 5):** all of this was moved, not deleted, to `../greenathon-prep-archive/` (same folder layout, 2.4 GB). The old Pi server (`edge/`) and the web console are there too: P5 gets a new litter-only Pi server.

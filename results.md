@@ -283,3 +283,89 @@ The camera, the model, the masks and the counts per class all run on the phone, 
 
 ### Still to measure
 - Power with a **USB wattmeter** at the measurement slot (the grid asks for it).
+
+## P6 — Agent deployment experiments, final model (Dec 6)
+**Setup:** `p6/run.py --sample 803 --no-llm`, run `p6/runs/20261206_035044_nollm_n803/`, 5.8 min.
+- **Model:** P3 final, seed 0.
+- **Accuracy:** COCO mask mAP from pycocotools on all **803 clean-test images**, using the numpy pipeline we deploy (`p5/litter_infer.py`).
+- **Latency:** laptop CPU, 100 images per configuration, measured one after another.
+
+| Format | Threads | Mask mAP50-95 | Change vs FP32 | p50 / p95 ms | FPS | Size |
+|---|---|---|---|---|---|---|
+| ONNX FP32 | 4 | 0.5242 | — | **62.5** / 106.1 | 14.5 | 10.6 MB |
+| ONNX INT8 | 4 | 0.5075 | **−1.67 pts** | 72.8 / 110.9 | 13.1 | **3.3 MB** |
+| NCNN FP32 | 4 | 0.5242 | 0.00 | 86.9 / 138.2 | 10.4 | 10.5 MB |
+| NCNN FP16 | 2 | **0.5245** | **+0.03** | 105.0 / 149.2 | 9.0 | 5.3 MB |
+| NCNN FP16 | 1 / 4 | 0.5245 | +0.03 | 145.0 / 108.3 (p50) | 6.8 / 8.7 | 5.3 MB |
+
+- **Quantization loss (for P5):**
+  - FP16 costs nothing;
+  - INT8 costs 1.7 points of mask mAP;
+  - INT8 is also not faster on CPU, because only the Conv layers are quantized.
+- **Pareto front** (accuracy vs latency): ONNX FP32 with 4 threads (fastest) and NCNN FP16 with 2 threads (most accurate, half the size).
+  - The energy axis will be added once we have wattmeter readings from the phone (`p6/watts.json`).
+- **0.524 here vs 0.554 in training:** the gap is the evaluator (pycocotools vs Ultralytics, about 2–3 points), as in P4. It is not a deployment loss: FP32 export = 0.524 = reference.
+- **Choice for the phone:** NCNN FP16.
+
+### P6 — LLM agent run (Groq `openai/gpt-oss-120b`, Dec 6)
+Run `p6/runs/20261206_035657_llm_n803/`, 803 clean-test images, 128 s, 4 LLM calls, about 3,900 tokens.
+
+- **Planner (ReAct):**
+  - read the training results through a tool;
+  - planned all 4 formats × 1/2/4 threads (12 experiments), each with a reason (e.g. "FP32 is the reference for the quantization loss").
+- **Results:** accuracy identical to the run without the LLM (same cache).
+- **Latency, p50 (laptop CPU):**
+
+  | Format | 1 thread | 2 threads | 4 threads |
+  |---|---|---|---|
+  | ONNX FP32 | 112 ms | 69 ms | 68 ms |
+  | ONNX INT8 | 86 ms | 74 ms | 68 ms |
+  | NCNN FP32 | 141 ms | 97 ms | 78 ms |
+  | NCNN FP16 | 142 ms | 98 ms | 84 ms |
+
+  - INT8 helps only at 1 thread (86 vs 112 ms), and costs 1.7 points of mAP.
+- **Pareto front:** ONNX FP32 with 4 threads, and NCNN FP16 with 4 threads.
+- **Analyst (ReAct):**
+  - read the deployment table through a tool;
+  - concluded: "FP16 is essentially loss-free, INT8 −1.67 pts; NCNN FP16 @ 4 threads is the preferred phone deployment: half the size, ARM NEON handles FP16 well";
+  - asked for no 2nd round.
+  - Small slip: it quoted about 12 FPS for NCNN FP16 with 4 threads; the table says 10.5. Check its numbers before copying them into the report.
+
+## Bonus — Simulated drone survey mission, board in the loop (Dec 6)
+
+Default plan: 11 m (5 mm/px), 3 m/s, overlaps 0.25, wind 4 m/s with 1.5 m/s gusts, GNSS ±0.35 m, adaptive policy, camera realism on.
+Field: 44.8 × 22.4 m from 98 held-out test tiles, 155 GT items. 12 photos, 216 tiles. Final model (P3 seed 0, ONNX).
+
+| Board | Latency p50 / p95 | Recall | Precision | F1 | Class acc. | Geo error mean / p95 | Dropped | Sustainable speed |
+|---|---|---|---|---|---|---|---|---|
+| Laptop worker over WebSocket (onnxruntime, 4 thr.) | 111 / 157 ms | 0.916 | 0.759 | 0.830 | 0.711 | 0.42 / 0.76 m | 0 | 3.7 m/s |
+| Browser board, laptop Chromium (onnxruntime-web WASM, 4 thr.) — the phone's code path | 205 / 245 ms | 0.901 | 0.712 | 0.795 | 0.691 | 0.32 / 0.67 m | 0 | 1.9 m/s (drone slowed itself to 1.6–1.9 m/s) |
+| Station reference (rehearsal, not a board) | — | 0.91 | 0.73 | 0.810 | — | — | 0 | — |
+
+- **Parity, browser vs Python** (12 field tiles, onnxruntime-web WASM 4 threads): 11/11 detections matched, mask IoU 1.00, score diff 0.000. The phone board computes exactly what we evaluated.
+- **Map-building ablation** (reference board): raw GNSS poses gave precision 0.46 (F1 0.61). Shape-aligned merging gave 0.64 (F1 0.745). ORB co-registration gave 0.73–0.77 (F1 0.81–0.83). Recall stays at about 0.91.
+- **Meaning:** in a realistic flight, 92 % of the litter on the beach ends up on the map within 0.42 m on average. Most remaining errors are class confusions (Fabrics, Metal, Wood) and extra items (unannotated debris, items split across photos). That is consistent with the P4 per-class results.
+- Phone run: to fill in on the jury device (latency, sustainable speed, F1).
+
+## Bonus — Multi-architecture comparison (Dec 6, run by Meriam on Kaggle)
+**Setup:** same conditions for every network:
+- P1 balanced, leakage-free data;
+- Ultralytics defaults, 40 epochs, 640 px, batch 32, patience 20;
+- seed 0, Kaggle 2× T4, same evaluation code (`kaggle/p2_run.py`).
+
+Files: `multiarch/results/multiarch_summary.json` (pushed); table and chart in `multiarch/report/` (`multiarch/compare_arch.py`).
+
+| Network (family) | Params | GFLOPs | Val mAP50-95 | **Clean test mAP50-95** | Clean test mIoU | Official test mAP50-95 | Train time |
+|---|---|---|---|---|---|---|---|
+| YOLO11n-seg (1, light CNN) | 2.86 M | 9.9 | 0.593 | 0.546 | **0.626** | **0.724** | 1.6 h |
+| **YOLO26n-seg (2, NMS-free)** | 3.09 M | 10.4 | **0.609** | **0.559** | 0.580 | 0.720 | — |
+| YOLO12n-seg (3, attention) | 2.84 M | 10.8 | 0.580 | 0.519 | 0.573 | 0.714 | 1.8 h |
+
+- **Per class (clean test):**
+  - YOLO26 is far ahead on Cardboard (0.478 vs 0.382 for YOLO11) and Other (0.290 vs 0.239).
+  - YOLO11 wins Fabrics (0.502 vs 0.473) and Metal (0.706 vs 0.695).
+- **What it tells us:**
+  - YOLO26n-seg is the best on val and the clean test, which confirms our choice. The +1.3 pts over YOLO11 is at the edge of the seed noise (about 2σ); the +4.0 over YOLO12 is clearly real.
+  - YOLO11 has the best mIoU and is slightly lighter, but it needs NMS on the board.
+  - YOLO12's mask head starts from scratch: there is no public segmentation checkpoint, so it starts from detection weights. Stated as a limit.
+  - 1 seed per network, and 3 of the 8 families (the DETR families have no segmentation head in Ultralytics).

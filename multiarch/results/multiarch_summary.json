@@ -1,0 +1,341 @@
+{
+ "tag": "multiarch",
+ "runs": [
+  {
+   "run": "yolo11n-seg_seed0",
+   "params_M": 2.859,
+   "GFLOPs_640": 9.86,
+   "model_MB": 5.76,
+   "train_hours": 1.603,
+   "epochs_run": 40,
+   "best_epoch": 37,
+   "val_mask_mAP50": 0.7359,
+   "val_mask_mAP50_95": 0.5926,
+   "val_box_mAP50": 0.7378,
+   "val_box_mAP50_95": 0.6335,
+   "val_mask_mAP50_95_per_class": {
+    "Cardboard": 0.6747,
+    "Fabrics": 0.2872,
+    "Glass": 0.8055,
+    "Metal": 0.8024,
+    "Other": 0.2527,
+    "Plastic": 0.7695,
+    "Wood": 0.5566
+   },
+   "test_mask_mAP50": 0.7028,
+   "test_mask_mAP50_95": 0.5463,
+   "test_box_mAP50": 0.6995,
+   "test_box_mAP50_95": 0.5906,
+   "test_mask_mAP50_95_per_class": {
+    "Cardboard": 0.3823,
+    "Fabrics": 0.5018,
+    "Glass": 0.8477,
+    "Metal": 0.7058,
+    "Other": 0.2389,
+    "Plastic": 0.6527,
+    "Wood": 0.4952
+   },
+   "test_official_mask_mAP50": 0.8982,
+   "test_official_mask_mAP50_95": 0.7239,
+   "test_official_box_mAP50": 0.9003,
+   "test_official_box_mAP50_95": 0.7964,
+   "test_official_mask_mAP50_95_per_class": {
+    "Cardboard": 0.7251,
+    "Fabrics": 0.6454,
+    "Glass": 0.8545,
+    "Metal": 0.8379,
+    "Other": 0.5463,
+    "Plastic": 0.789,
+    "Wood": 0.6691
+   },
+   "test_mIoU": 0.6264324464342829,
+   "test_IoU_per_class": {
+    "Cardboard": 0.3977,
+    "Fabrics": 0.5593,
+    "Glass": 0.9107,
+    "Metal": 0.6182,
+    "Other": 0.3545,
+    "Plastic": 0.7399,
+    "Wood": 0.8047
+   },
+   "test_official_mIoU": 0.7841235807601874,
+   "test_official_IoU_per_class": {
+    "Cardboard": 0.6802,
+    "Fabrics": 0.7233,
+    "Glass": 0.8981,
+    "Metal": 0.8919,
+    "Other": 0.5872,
+    "Plastic": 0.8606,
+    "Wood": 0.8475
+   },
+   "model": "yolo11n-seg"
+  },
+  {
+   "run": "yolo12n-seg_seed0",
+   "params_M": 2.837,
+   "GFLOPs_640": 10.82,
+   "model_MB": 5.8,
+   "train_hours": 1.79,
+   "epochs_run": 40,
+   "best_epoch": 36,
+   "val_mask_mAP50": 0.7321,
+   "val_mask_mAP50_95": 0.5802,
+   "val_box_mAP50": 0.7331,
+   "val_box_mAP50_95": 0.6363,
+   "val_mask_mAP50_95_per_class": {
+    "Cardboard": 0.6185,
+    "Fabrics": 0.2667,
+    "Glass": 0.782,
+    "Metal": 0.7649,
+    "Other": 0.2823,
+    "Plastic": 0.7527,
+    "Wood": 0.5943
+   },
+   "test_mask_mAP50": 0.6778,
+   "test_mask_mAP50_95": 0.5186,
+   "test_box_mAP50": 0.6752,
+   "test_box_mAP50_95": 0.5736,
+   "test_mask_mAP50_95_per_class": {
+    "Cardboard": 0.4211,
+    "Fabrics": 0.4466,
+    "Glass": 0.8482,
+    "Metal": 0.6285,
+    "Other": 0.2216,
+    "Plastic": 0.6084,
+    "Wood": 0.4558
+   },
+   "test_official_mask_mAP50": 0.8963,
+   "test_official_mask_mAP50_95": 0.7143,
+   "test_official_box_mAP50": 0.8985,
+   "test_official_box_mAP50_95": 0.7943,
+   "test_official_mask_mAP50_95_per_class": {
+    "Cardboard": 0.7341,
+    "Fabrics": 0.6218,
+    "Glass": 0.8451,
+    "Metal": 0.842,
+    "Other": 0.5286,
+    "Plastic": 0.7726,
+    "Wood": 0.6559
+   },
+   "test_mIoU": 0.5726509543857385,
+   "test_IoU_per_class": {
+    "Cardboard": 0.3827,
+    "Fabrics": 0.5205,
+    "Glass": 0.8809,
+    "Metal": 0.4654,
+    "Other": 0.3204,
+    "Plastic": 0.6426,
+    "Wood": 0.796
+   },
+   "test_official_mIoU": 0.7703710527473245,
+   "test_official_IoU_per_class": {
+    "Cardboard": 0.6754,
+    "Fabrics": 0.7219,
+    "Glass": 0.8487,
+    "Metal": 0.8702,
+    "Other": 0.6111,
+    "Plastic": 0.8394,
+    "Wood": 0.826
+   },
+   "model": "yolo12n-seg"
+  }
+ ],
+ "mean_std": null,
+ "per_model": {
+  "yolo11n-seg": {
+   "params_M": {
+    "mean": 2.859,
+    "std": 0.0
+   },
+   "GFLOPs_640": {
+    "mean": 9.86,
+    "std": 0.0
+   },
+   "model_MB": {
+    "mean": 5.76,
+    "std": 0.0
+   },
+   "train_hours": {
+    "mean": 1.603,
+    "std": 0.0
+   },
+   "epochs_run": {
+    "mean": 40.0,
+    "std": 0.0
+   },
+   "best_epoch": {
+    "mean": 37.0,
+    "std": 0.0
+   },
+   "val_mask_mAP50": {
+    "mean": 0.7359,
+    "std": 0.0
+   },
+   "val_mask_mAP50_95": {
+    "mean": 0.5926,
+    "std": 0.0
+   },
+   "val_box_mAP50": {
+    "mean": 0.7378,
+    "std": 0.0
+   },
+   "val_box_mAP50_95": {
+    "mean": 0.6335,
+    "std": 0.0
+   },
+   "test_mask_mAP50": {
+    "mean": 0.7028,
+    "std": 0.0
+   },
+   "test_mask_mAP50_95": {
+    "mean": 0.5463,
+    "std": 0.0
+   },
+   "test_box_mAP50": {
+    "mean": 0.6995,
+    "std": 0.0
+   },
+   "test_box_mAP50_95": {
+    "mean": 0.5906,
+    "std": 0.0
+   },
+   "test_official_mask_mAP50": {
+    "mean": 0.8982,
+    "std": 0.0
+   },
+   "test_official_mask_mAP50_95": {
+    "mean": 0.7239,
+    "std": 0.0
+   },
+   "test_official_box_mAP50": {
+    "mean": 0.9003,
+    "std": 0.0
+   },
+   "test_official_box_mAP50_95": {
+    "mean": 0.7964,
+    "std": 0.0
+   },
+   "test_mIoU": {
+    "mean": 0.6264,
+    "std": 0.0
+   },
+   "test_official_mIoU": {
+    "mean": 0.7841,
+    "std": 0.0
+   }
+  },
+  "yolo12n-seg": {
+   "params_M": {
+    "mean": 2.837,
+    "std": 0.0
+   },
+   "GFLOPs_640": {
+    "mean": 10.82,
+    "std": 0.0
+   },
+   "model_MB": {
+    "mean": 5.8,
+    "std": 0.0
+   },
+   "train_hours": {
+    "mean": 1.79,
+    "std": 0.0
+   },
+   "epochs_run": {
+    "mean": 40.0,
+    "std": 0.0
+   },
+   "best_epoch": {
+    "mean": 36.0,
+    "std": 0.0
+   },
+   "val_mask_mAP50": {
+    "mean": 0.7321,
+    "std": 0.0
+   },
+   "val_mask_mAP50_95": {
+    "mean": 0.5802,
+    "std": 0.0
+   },
+   "val_box_mAP50": {
+    "mean": 0.7331,
+    "std": 0.0
+   },
+   "val_box_mAP50_95": {
+    "mean": 0.6363,
+    "std": 0.0
+   },
+   "test_mask_mAP50": {
+    "mean": 0.6778,
+    "std": 0.0
+   },
+   "test_mask_mAP50_95": {
+    "mean": 0.5186,
+    "std": 0.0
+   },
+   "test_box_mAP50": {
+    "mean": 0.6752,
+    "std": 0.0
+   },
+   "test_box_mAP50_95": {
+    "mean": 0.5736,
+    "std": 0.0
+   },
+   "test_official_mask_mAP50": {
+    "mean": 0.8963,
+    "std": 0.0
+   },
+   "test_official_mask_mAP50_95": {
+    "mean": 0.7143,
+    "std": 0.0
+   },
+   "test_official_box_mAP50": {
+    "mean": 0.8985,
+    "std": 0.0
+   },
+   "test_official_box_mAP50_95": {
+    "mean": 0.7943,
+    "std": 0.0
+   },
+   "test_mIoU": {
+    "mean": 0.5727,
+    "std": 0.0
+   },
+   "test_official_mIoU": {
+    "mean": 0.7704,
+    "std": 0.0
+   }
+  }
+ },
+ "n_seeds": 1,
+ "conf_for_mIoU": 0.25,
+ "env": {
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "cuda": "13.0",
+  "ultralytics": "8.4.227",
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "model": "yolo26n-seg.pt",
+  "models": [
+   "yolo11n-seg.pt",
+   "yolo12n-seg.yaml+yolo12n.pt"
+  ],
+  "seeds": [
+   0
+  ],
+  "epochs": 40,
+  "imgsz": 640,
+  "batch": 32,
+  "patience": 20,
+  "fraction": 1.0,
+  "data": "/kaggle/input/datasets/jess2005/data-coast/litter_p1/data.yaml",
+  "labels_override": null,
+  "no_copy_paste": false,
+  "init_from": null,
+  "train_args": null,
+  "other_settings": "Ultralytics defaults (no change)"
+ }
+}

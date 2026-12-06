@@ -97,3 +97,27 @@ data/deploy/
 
 # ---- Final model weights shared with the team (P3 final, seed 0; a .pt saved under the name best.zip) ----
 !p3/best.zip
+
+# ---- P6 agent caches (rebuilt on each run) ----
+p6/cache/
+p6/runs/latest
+p6/runs/*_n10/
+p6/**/__pycache__/
+
+# ---- Drone mission simulation: the field mosaic is rebuilt with `python -m sim.field`, runs are local ----
+data/sim_field/
+sim/runs/
+.playwright-mcp/
+
+# ---- LaTeX build files ----
+reports/rapport/*.aux
+reports/rapport/*.log
+reports/rapport/*.out
+reports/rapport/build.log
+
+# ---- Bonus multi-architecture: Kaggle output stays local, its summaries are pushed ----
+multiarch/*.zip
+multiarch/results/*
+!multiarch/results/multiarch_summary.json
+!multiarch/results/multiarch_summary.csv
+!multiarch/results/multiarch_env.json
