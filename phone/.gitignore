@@ -3,3 +3,4 @@ tools/
 export_work/
 calib.yaml
 test.yaml
+*.mp4

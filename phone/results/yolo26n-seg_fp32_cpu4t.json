@@ -1,0 +1,138 @@
+{
+ "model": "yolo26n-seg_fp32.tflite",
+ "backend": "cpu4t",
+ "imgsz": 640,
+ "model_size_mb": 10.74,
+ "fps": 5.55,
+ "latency_avg_ms": 180.15,
+ "latency_p50_ms": 177.97,
+ "latency_p95_ms": 192.2,
+ "peak_ram_mb": 99.1797,
+ "runs": 50,
+ "power_idle_w": null,
+ "power_load_w": null,
+ "power_inference_w": null,
+ "energy_j_per_image": null,
+ "fps_per_w": null,
+ "battery_c_start": null,
+ "battery_c_end": null,
+ "soc_max_c": null,
+ "thermal_status_max": 0,
+ "charging_during_run": false,
+ "phone": {
+  "model": "Xiaomi M2103K19G",
+  "soc": "MT6833",
+  "android": "13",
+  "abi": "arm64-v8a",
+  "cpu_cores": 8,
+  "ram_total_mb": 3606
+ },
+ "samples_idle": [
+  {
+   "t": 1796502624.7881598,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502625.4079247,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502626.0200746,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502626.643014,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502627.2724447,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502627.8847115,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502628.523309,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502629.1510808,
+   "thermal_status": 0
+  }
+ ],
+ "samples_load": [
+  {
+   "t": 1796502632.1555367,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502632.756975,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502633.362144,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502633.9519446,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502634.5362875,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502635.1292229,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502635.7282617,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502636.3254066,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502636.9257152,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502637.5288045,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502638.1210084,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502638.7081716,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502639.3132408,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502639.9150462,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502640.4971535,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502641.0916948,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502641.6988719,
+   "thermal_status": 0
+  },
+  {
+   "t": 1796502642.281864,
+   "thermal_status": 0
+  }
+ ]
+}

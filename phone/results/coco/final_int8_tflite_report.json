@@ -1,0 +1,49 @@
+{
+ "predictions": "/tmp/claude-1000/s/178968271385/scratchpad/final_int8_tflite.json",
+ "objects": 12231,
+ "images": 803,
+ "mask": {
+  "mAP50_95": 0.5211,
+  "mAP50": 0.6653,
+  "mAP75": 0.5803,
+  "per_class_mAP50_95": {
+   "litter": null,
+   "Cardboard": 0.372,
+   "Fabrics": 0.4404,
+   "Glass": 0.8419,
+   "Metal": 0.6618,
+   "Other": 0.2514,
+   "Plastic": 0.632,
+   "Wood": 0.448
+  }
+ },
+ "box": {
+  "mAP50_95": 0.5591,
+  "mAP50": 0.6589,
+  "mAP75": 0.6225,
+  "per_class_mAP50_95": {
+   "litter": null,
+   "Cardboard": 0.382,
+   "Fabrics": 0.4844,
+   "Glass": 0.8603,
+   "Metal": 0.6711,
+   "Other": 0.3022,
+   "Plastic": 0.6655,
+   "Wood": 0.548
+  }
+ },
+ "mIoU": {
+  "0.5": {
+   "mIoU": 0.6019,
+   "per_class": {
+    "Cardboard": 0.4069,
+    "Fabrics": 0.3835,
+    "Glass": 0.9101,
+    "Metal": 0.7066,
+    "Other": 0.2955,
+    "Plastic": 0.72,
+    "Wood": 0.7907
+   }
+  }
+ }
+}

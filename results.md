@@ -202,3 +202,82 @@ Files: `p2/results_ft_control/`
   - it works on the power bank: 1 of 5 starts succeed, the rest fail because of the weak power;
   - camera → model → masks in 1.9 s;
   - live view through `p5/cam_stream.py` (port 8000).
+
+## P5 — On the Android phone, the board we keep (Dec 6)
+**Phone:** Redmi Note 10 5G (MediaTek Dimensity 700: 2 fast + 6 slow cores, Android 13). Same category as the Pi in the grid ("ordinateur monocarte ou smartphone, exécution locale").
+**Runtime:** LiteRT (TensorFlow Lite) on the phone CPU, 4 threads. Input 640×640. Code and raw logs: `phone/` (see `phone/README.md`).
+
+### Accuracy kept after export (final model, P3 final seed 0, clean test, 803 tiles)
+
+| Model file | Size | mask mAP50-95 (Ultralytics) | mask mAP50-95 (pycocotools) | mIoU at conf 0.5 |
+|---|---|---|---|---|
+| `best.pt` | 6.3 MB | 0.546 | 0.522 | 0.608 |
+| FP32 `.tflite` | 10.7 MB | 0.552 | – | – |
+| W8A32 `.tflite` (int8 weights) | 3.1 MB | 0.548 | – | – |
+| **INT8 `.tflite` (phone)** | **3.2 MB** | **0.549** | **0.521** | **0.602** |
+
+- **INT8 loses nothing measurable:** +0.3 pts (Ultralytics), −0.1 pt (pycocotools), −0.6 pt mIoU. Both are within the seed noise (std 0.007–0.012).
+- The `.pt` numbers match P3 final (0.546) and P4 (0.522 / 0.608), so the evaluation is the same.
+- Files: `phone/results/quant_loss_final.json`, `phone/results/coco/`.
+
+### Speed, memory, energy (official measurement)
+Google's LiteRT benchmark tool on the phone, 300 runs after 20 warm-up runs, 640×640, all other apps closed, phone cool.
+It times the network (input tensor → outputs), not image decoding or mask drawing.
+Model: YOLO26n-seg, 7 classes, 3.09 M params, 10.4 GFLOPs.
+
+| INT8, CPU 4 threads | Final model | Ablation model (same architecture) | Grid level |
+|---|---|---|---|
+| FPS | **12.1** (mean 82.4 ms) | 12.0 (mean 83 ms) | ≥ 10 → 6/6 |
+| Latency p50 / p95 | 81.5 / **94.3 ms** | 82 / 96–98 ms | p95 < 150 ms → 4/4 |
+| Peak RAM | 65 MB | 65 MB | |
+| Model size | 3.2 MB | |
+| Thermal status during runs | 0 (no throttling), fast cores at full 2.2 GHz, 32 °C | 0 | |
+| Power, battery method (23 min run, screen on, unplugged) | – | – | estimate, see below; USB wattmeter at the slot |
+
+- **Power (estimate, ±15–20%): 2.88 W → 0.25 J/image, 3.96 FPS/W**, measured on the base COCO model `yolo26n-seg` INT8 (80 classes, same network, 11.4 FPS), before the trained models were exported.
+  Method: battery level drop × capacity (4,872 mAh learned) × voltage, over 1,154 s between two battery steps of a 1,372 s run.
+- MIUI "Performance" mode changes nothing (12.0 vs 11.9 FPS). Closing the other apps matters (an app in the background: 83 → ~116 ms).
+- **Heat and charging slow the phone:** after 3 h of tests, on charge, 36 °C, the fast cores were capped at 1.1–1.8 GHz instead of 2.2 and the same benchmark took 111 ms. Measure on a cool, unplugged phone.
+
+### Accuracy – latency – energy curve (final model)
+`phone/results/pareto_final.png` (and `pareto_abl.png` for the ablation model, same conclusions). Latency measured on the phone (cool, 2.2 GHz, 300 runs on CPU, 100 on GPU); mAP on the clean test (Ultralytics).
+
+| Variant | Size | mask mAP50-95 | mean / p95 latency | FPS | Peak RAM | J/image (2.88 W × latency) |
+|---|---|---|---|---|---|---|
+| **INT8 CPU** | 3.2 MB | 0.549 | **82 / 94 ms** | **12.1** | **65 MB** | **0.24** |
+| FP32 GPU | 10.7 MB | 0.552 | 138 / 142 ms | 7.2 | 158 MB | 0.40 |
+| W8A32 GPU | 3.1 MB | 0.548 | 139 / 142 ms | 7.2 | 153 MB | 0.40 |
+| W8A32 CPU | 3.1 MB | 0.548 | 145 / 165 ms | 6.9 | 87 MB | 0.42 |
+| INT8 GPU | 3.2 MB | 0.549 | 155 / 160 ms | 6.4 | 157 MB | 0.45 |
+| FP32 CPU | 10.7 MB | 0.552 | 180 / 185 ms | 5.6 | 96 MB | 0.52 |
+
+- **INT8 on the CPU is best on every axis**: the same accuracy within noise (FP32 is +0.003, below the seed std), 1.7× faster than any other variant, least memory, least energy. It is the only variant above 10 FPS.
+- The phone GPU is slower than the CPU for this small model.
+- The phone has no usable AI accelerator for apps: Android's NNAPI only offers its CPU reference.
+- Energy per image: power measured once (2.88 W, base model INT8 CPU), × each variant's latency. Only the wattmeter can give the power of each variant.
+
+### CoastEye: live app on the phone
+The camera, the model, the masks and the counts per class all run on the phone, offline. A PC on the same Wi-Fi can watch at `http://<phone-ip>:8080`. Code: `phone/app/`.
+
+| Version | Model time in the app | Full pipeline (camera → masks on screen) |
+|---|---|---|
+| `Interpreter` API | 142 ms | ~6 FPS |
+| **`CompiledModel` API, 4 threads** | ~100–105 ms | **8.3 FPS** (in-app benchmark, camera off, 640 drone image) |
+| + 3-stage pipeline (prepare / model / draw in parallel) | | **+15%** vs sequential, A/B on the same hot phone (7.0 vs 6.1 FPS) |
+
+- **Bug found and fixed:** through the `Interpreter` API (LiteRT 1.4.2 and 2.4.1) the model ran on **one thread** whatever the setting. Evidence:
+  - no worker threads in `/proc/<pid>/task`;
+  - the benchmark with 1 thread gives 138 ms, the same as the app;
+  - turning the camera off, raising the thread priority or changing the thread count did not change it.
+  The newer `CompiledModel` API honours the thread count.
+- The app adds about 20 ms over the benchmark: the input and outputs are copied through the API on every frame.
+
+### Phone vs Raspberry Pi 3B+
+- **Network only:** 12 FPS on the phone.
+- **Full pipeline with masks:**
+  - phone app: 8.3 FPS (120 ms);
+  - Pi 3B+: 0.5 FPS (2 s), but held at 600 MHz by a weak supply; about 1 FPS expected with a proper supply.
+- So the phone is about **8–16× faster** for the same job, with a camera, screen, battery and Wi-Fi built in. That is why it is our board.
+
+### Still to measure
+- Power with a **USB wattmeter** at the measurement slot (the grid asks for it).

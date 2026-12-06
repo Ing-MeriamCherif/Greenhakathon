@@ -1,0 +1,33 @@
+INFO: STARTING!
+INFO: Log parameter values verbosely: [0]
+INFO: Min num runs: [100]
+INFO: Min warmup runs: [20]
+INFO: Report the peak memory footprint: [1]
+INFO: Graph: [abl_fp32.tflite]
+INFO: Signature to run: []
+INFO: Use gpu: [1]
+INFO: Loaded model abl_fp32.tflite
+INFO: Initialized TensorFlow Lite runtime.
+INFO: Created TensorFlow Lite delegate for GPU.
+INFO: GPU delegate created.
+INFO: Loaded OpenCL library with dlopen.
+VERBOSE: Replacing 466 out of 466 node(s) with delegate (TfLiteGpuDelegateV2) node, yielding 1 partitions for subgraph 0.
+INFO: Initialized OpenCL-based API.
+INFO: Created 1 GPU delegate kernels.
+INFO: Explicitly applied GPU delegate, and the model graph will be completely executed by the delegate.
+INFO: The input model file size (MB): 11.1895
+INFO: Initialized session in 2590.03ms.
+INFO: Running benchmark for at least 20 iterations and at least 0.5 seconds but terminate if exceeding 150 seconds.
+INFO: count=20 first=191090 curr=113045 min=108038 max=191090 avg=120989 std=17663 p5=108667 median=115919 p95=191090
+
+INFO: Running benchmark for at least 100 iterations and at least 1 seconds but terminate if exceeding 150 seconds.
+INFO: count=100 first=105989 curr=139136 min=105970 max=141031 avg=128493 std=12313 p5=108395 median=136375 p95=140819
+
+INFO: Inference timings in us: Init: 2590027, First inference: 191090, Warmup (avg): 120989, Inference (avg): 128493
+INFO: Note: as the benchmark tool itself affects memory footprint, the following is only APPROXIMATE to the actual memory footprint of the model at runtime. Take the information at your discretion.
+INFO: Memory footprint delta from the start of the tool (MB): init=136.184 overall=148.445
+INFO: Overall peak memory footprint (MB) via periodic monitoring: 157.652
+INFO: Memory status at the end of exeution:
+INFO: - VmRSS              : 157 MB
+INFO: + RssAnnon           : 53 MB
+INFO: + RssFile + RssShmem : 104 MB

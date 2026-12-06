@@ -1,0 +1,7 @@
+model,backend,precision,size_mb,mask_mAP50_95,latency_avg_ms,latency_p50_ms,latency_p95_ms,fps,peak_ram_mb,runs,j_per_image,energy_note,pareto
+final_fp32,cpu,fp32,10.67,0.5522,179.9,180.1,184.9,5.56,96.4609,300,0.519,est. 2.884 W x latency,False
+final_fp32,gpu,fp32,10.67,0.5522,138.1,139.9,141.7,7.24,158.473,100,0.398,est. 2.884 W x latency,True
+final_int8,cpu,int8,3.21,0.5493,82.4,81.5,94.3,12.14,65.1914,300,0.238,power measured on this setup,True
+final_int8,gpu,int8,3.21,0.5493,155.3,156.8,159.6,6.44,156.5,100,0.448,est. 2.884 W x latency,False
+final_w8a32,cpu,w8a32,3.06,0.5476,145.1,142.3,165.0,6.89,86.8438,300,0.419,est. 2.884 W x latency,False
+final_w8a32,gpu,w8a32,3.06,0.5476,138.7,139.8,141.8,7.21,152.707,100,0.4,est. 2.884 W x latency,False

@@ -1,0 +1,34 @@
+[
+ {
+  "model": "final_best.pt",
+  "size_mb": 6.3,
+  "mask_mAP50": 0.6961,
+  "mask_mAP50_95": 0.5459,
+  "box_mAP50_95": 0.5874,
+  "mask_mAP50_95_lost_pts": 0.0
+ },
+ {
+  "model": "final_fp32.tflite",
+  "size_mb": 10.67,
+  "mask_mAP50": 0.6961,
+  "mask_mAP50_95": 0.5522,
+  "box_mAP50_95": 0.5947,
+  "mask_mAP50_95_lost_pts": -0.63
+ },
+ {
+  "model": "final_w8a32.tflite",
+  "size_mb": 3.06,
+  "mask_mAP50": 0.696,
+  "mask_mAP50_95": 0.5476,
+  "box_mAP50_95": 0.5897,
+  "mask_mAP50_95_lost_pts": -0.17
+ },
+ {
+  "model": "final_int8.tflite",
+  "size_mb": 3.21,
+  "mask_mAP50": 0.6977,
+  "mask_mAP50_95": 0.5493,
+  "box_mAP50_95": 0.586,
+  "mask_mAP50_95_lost_pts": -0.34
+ }
+]

@@ -1,0 +1,18 @@
+[
+ {
+  "model": "best.pt",
+  "size_mb": 6.31,
+  "mask_mAP50": 0.6882,
+  "mask_mAP50_95": 0.5371,
+  "box_mAP50_95": 0.5648,
+  "mask_mAP50_95_lost_pts": 0.0
+ },
+ {
+  "model": "abl_w8a32.tflite",
+  "size_mb": 3.06,
+  "mask_mAP50": 0.6939,
+  "mask_mAP50_95": 0.5457,
+  "box_mAP50_95": 0.5672,
+  "mask_mAP50_95_lost_pts": -0.86
+ }
+]

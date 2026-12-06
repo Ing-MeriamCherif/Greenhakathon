@@ -1,0 +1,26 @@
+[
+ {
+  "model": "best.pt",
+  "size_mb": 6.31,
+  "mask_mAP50": 0.6882,
+  "mask_mAP50_95": 0.5371,
+  "box_mAP50_95": 0.5648,
+  "mask_mAP50_95_lost_pts": 0.0
+ },
+ {
+  "model": "abl_fp32.tflite",
+  "size_mb": 10.67,
+  "mask_mAP50": 0.6876,
+  "mask_mAP50_95": 0.5434,
+  "box_mAP50_95": 0.5647,
+  "mask_mAP50_95_lost_pts": -0.63
+ },
+ {
+  "model": "abl_int8.tflite",
+  "size_mb": 3.21,
+  "mask_mAP50": 0.6945,
+  "mask_mAP50_95": 0.5462,
+  "box_mAP50_95": 0.5668,
+  "mask_mAP50_95_lost_pts": -0.91
+ }
+]

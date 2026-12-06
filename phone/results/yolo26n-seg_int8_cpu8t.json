@@ -1,0 +1,171 @@
+{
+ "model": "yolo26n-seg_int8.tflite",
+ "backend": "cpu8t",
+ "imgsz": 640,
+ "model_size_mb": 3.28,
+ "fps": 9.22,
+ "latency_avg_ms": 108.49,
+ "latency_p50_ms": 97.9,
+ "latency_p95_ms": 179.12,
+ "peak_ram_mb": 69.6211,
+ "runs": 50,
+ "power_source": null,
+ "power_idle_w": null,
+ "power_load_w": null,
+ "power_inference_w": null,
+ "energy_j_per_image": null,
+ "fps_per_w": null,
+ "cpu_c_start": 45.699,
+ "cpu_c_max": 55.559,
+ "gpu_c_max": 55.559,
+ "skin_c_max": 38.095,
+ "battery_c_start": 30.3,
+ "battery_c_end": 30.3,
+ "thermal_status_max": 0,
+ "throttled": false,
+ "plugged_during_run": true,
+ "phone": {
+  "model": "Xiaomi M2103K19G",
+  "soc": "MT6833",
+  "android": "13",
+  "abi": "arm64-v8a",
+  "cpu_cores": 8,
+  "ram_total_mb": 3606
+ },
+ "samples_idle": [
+  {
+   "t": 1796502812.9995763,
+   "plugged": true,
+   "charging": true,
+   "battery_v": 3.978,
+   "battery_c": 30.3,
+   "thermal_status": 0,
+   "cpu_c": 45.699,
+   "gpu_c": 45.699,
+   "skin_c": 38.641
+  },
+  {
+   "t": 1796502813.6731932,
+   "plugged": true,
+   "charging": true,
+   "battery_v": 3.978,
+   "battery_c": 30.3,
+   "thermal_status": 0,
+   "cpu_c": 42.091,
+   "gpu_c": 42.091,
+   "skin_c": 38.544
+  },
+  {
+   "t": 1796502814.3465521,
+   "plugged": true,
+   "charging": true,
+   "battery_v": 3.978,
+   "battery_c": 30.3,
+   "thermal_status": 0,
+   "cpu_c": 40.547,
+   "gpu_c": 40.547,
+   "skin_c": 38.447
+  }
+ ],
+ "samples_load": [
+  {
+   "t": 1796502817.3653572,
+   "plugged": true,
+   "charging": true,
+   "battery_v": 3.978,
+   "battery_c": 30.3,
+   "thermal_status": 0,
+   "cpu_c": 55.437,
+   "gpu_c": 55.437,
+   "skin_c": 38.095
+  },
+  {
+   "t": 1796502817.9543674,
+   "plugged": true,
+   "charging": true,
+   "battery_v": 3.978,
+   "battery_c": 30.3,
+   "thermal_status": 0,
+   "cpu_c": 53.893,
+   "gpu_c": 53.893,
+   "skin_c": 38.036
+  },
+  {
+   "t": 1796502818.5434587,
+   "plugged": true,
+   "charging": true,
+   "battery_v": 3.978,
+   "battery_c": 30.3,
+   "thermal_status": 0,
+   "cpu_c": 55.422,
+   "gpu_c": 55.422,
+   "skin_c": 38.055
+  },
+  {
+   "t": 1796502819.1475878,
+   "plugged": true,
+   "charging": true,
+   "battery_v": 3.978,
+   "battery_c": 30.3,
+   "thermal_status": 0,
+   "cpu_c": 53.618,
+   "gpu_c": 53.618,
+   "skin_c": 37.957
+  },
+  {
+   "t": 1796502819.7357154,
+   "plugged": true,
+   "charging": true,
+   "battery_v": 3.978,
+   "battery_c": 30.3,
+   "thermal_status": 0,
+   "cpu_c": 53.679,
+   "gpu_c": 53.679,
+   "skin_c": 37.937
+  },
+  {
+   "t": 1796502820.3193505,
+   "plugged": true,
+   "charging": true,
+   "battery_v": 3.978,
+   "battery_c": 30.3,
+   "thermal_status": 0,
+   "cpu_c": 55.559,
+   "gpu_c": 55.559,
+   "skin_c": 37.977
+  },
+  {
+   "t": 1796502820.950953,
+   "plugged": true,
+   "charging": true,
+   "battery_v": 3.978,
+   "battery_c": 30.3,
+   "thermal_status": 0,
+   "cpu_c": 54.443,
+   "gpu_c": 54.443,
+   "skin_c": 37.996
+  },
+  {
+   "t": 1796502821.5476375,
+   "plugged": true,
+   "charging": true,
+   "battery_v": 3.978,
+   "battery_c": 30.3,
+   "thermal_status": 0,
+   "cpu_c": 52.502,
+   "gpu_c": 52.502,
+   "skin_c": 37.957
+  },
+  {
+   "t": 1796502822.1271033,
+   "plugged": true,
+   "charging": true,
+   "battery_v": 3.978,
+   "battery_c": 30.3,
+   "thermal_status": 0,
+   "cpu_c": 53.847,
+   "gpu_c": 53.847,
+   "skin_c": 37.977
+  }
+ ]
+}
