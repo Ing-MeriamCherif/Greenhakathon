@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CoastEye — slide template</title>
+<style>
+  /* CoastEye theme, taken from the web console (greenathon-prep-archive/web/src/app/globals.css) */
+  @font-face { font-family: "Geist"; src: url(assets/geist.woff2) format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Geist Mono"; src: url(assets/geist-mono.woff2) format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Instrument Serif"; src: url(assets/instrument-serif.woff2) format("woff2"); font-style: normal; }
+  @font-face { font-family: "Instrument Serif"; src: url(assets/instrument-serif-italic.woff2) format("woff2"); font-style: italic; }
+  :root {
+    --abyss: #021015; --deep: #06222b; --trench: #0a3440; --lagoon: #127a7a; --shallow: #4fd1c5;
+    --foam: #e9f2ee; --mist: #9fb8b6; --sand: #e9d6a6; --leaf: #3fd08a; --machine: #4c86ff; --human: #ff8a1e;
+    --hair: rgba(159, 184, 182, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--abyss); color: var(--foam);
+    font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .slide { display: none; width: 1280px; height: 720px; position: relative; overflow: hidden;
+    background: radial-gradient(120% 90% at 85% 0%, rgba(18,122,122,.22), transparent 55%),
+                radial-gradient(90% 70% at 0% 100%, rgba(10,52,64,.55), transparent 60%), var(--abyss); }
+  .slide:target, body:not(:has(.slide:target)) #s1 { display: block; }
+  .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>"); }
+
+  .serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+  .hud { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mist); }
+  .glass { background: linear-gradient(160deg, rgba(10,52,64,.55), rgba(2,16,21,.55)); border: 1px solid var(--hair); border-radius: 18px; }
+
+  /* top bar: logo + project name, like the console's header */
+  .top { position: absolute; top: 0; left: 0; right: 0; height: 76px; display: flex; align-items: center; padding: 0 40px; z-index: 5; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; }
+  .brand img { width: 30px; height: 30px; border-radius: 7px; }
+  .brand .name { font-size: 19px; line-height: 1; letter-spacing: -.01em; }
+  .brand .name i { font-family: "Instrument Serif", Georgia, serif; font-size: 23px; }
+  .brand .name b { font-weight: 600; }
+  .top .mid { position: absolute; left: 50%; transform: translateX(-50%); }
+  .top .pill { margin-left: auto; background: var(--foam); color: var(--abyss); font-size: 14px; font-weight: 500;
+    padding: 10px 18px; border-radius: 999px; }
+
+  .foot { position: absolute; left: 40px; right: 40px; bottom: 22px; display: flex; justify-content: space-between; z-index: 5; }
+
+  /* ---------- slide 1: title ---------- */
+  #s1 .tile { position: absolute; right: 0; top: 0; width: 760px; height: 720px; object-fit: cover; object-position: 60% 50%; }
+  #s1 .fade { position: absolute; right: 0; top: 0; width: 762px; height: 720px;
+    background: linear-gradient(90deg, var(--abyss) 0%, rgba(2,16,21,.92) 14%, rgba(2,16,21,.55) 36%, rgba(2,16,21,.08) 70%, rgba(2,16,21,.25) 100%),
+                linear-gradient(0deg, rgba(2,16,21,.95) 0%, transparent 26%), linear-gradient(180deg, rgba(2,16,21,.7) 0%, transparent 18%); }
+  #s1 .scan { position: absolute; right: 0; top: 0; width: 760px; height: 720px; opacity: .5;
+    background-image: repeating-linear-gradient(to bottom, rgba(233,242,238,.05) 0 1px, transparent 1px 3px); }
+  #s1 .corner { position: absolute; width: 22px; height: 22px; border-color: rgba(233,242,238,.6); border-style: solid; }
+  #s1 .hero { position: absolute; left: 64px; top: 150px; width: 700px; z-index: 4; }
+  #s1 .kicker { color: var(--shallow); }
+  #s1 h1 { font-size: 104px; line-height: .92; letter-spacing: -.02em; margin-top: 22px; }
+  #s1 h1 em { color: var(--sand); }
+  #s1 .sub { font-size: 21px; line-height: 1.45; color: rgba(233,242,238,.78); margin-top: 28px; max-width: 560px; }
+  #s1 .chips { display: flex; gap: 10px; margin-top: 34px; flex-wrap: wrap; }
+  #s1 .chip { font-family: "Geist Mono", monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    padding: 8px 12px; border-radius: 999px; border: 1px solid var(--hair); color: var(--foam); background: rgba(10,52,64,.45); }
+  #s1 .chip .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+  #s1 .readout { position: absolute; right: 40px; top: 96px; text-align: right; z-index: 4; padding: 14px 18px; border-radius: 14px;
+    background: rgba(2,16,21,.62); border: 1px solid var(--hair); backdrop-filter: blur(10px); }
+  #s1 .readout .big { font-family: "Geist Mono", monospace; font-size: 28px; color: var(--foam); margin-top: 6px; }
+
+  /* ---------- slide 2: content ---------- */
+  .body { position: absolute; top: 104px; left: 40px; right: 40px; }
+  .body .kicker { color: var(--shallow); }
+  .body h2 { font-size: 60px; line-height: 1; letter-spacing: -.015em; margin-top: 12px; }
+  .body h2 em { color: var(--leaf); }
+  .body .lead { font-size: 18px; color: rgba(233,242,238,.72); margin-top: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 34px; }
+  .stat { padding: 22px 20px 20px; }
+  .stat .v { font-family: "Instrument Serif", Georgia, serif; font-size: 52px; line-height: 1; margin-top: 12px; }
+  .stat .v small { font-size: 20px; color: var(--mist); }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+  .row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-top: 14px; }
+  .panel { padding: 26px 28px; min-height: 214px; }
+  .bars { display: flex; flex-direction: column; gap: 26px; margin-top: 26px; }
+  .bar { display: grid; grid-template-columns: 180px 1fr 64px; align-items: center; gap: 14px; font-size: 16px; color: rgba(233,242,238,.85); }
+  .track { height: 14px; background: rgba(159,184,182,.12); border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 999px; }
+  .val { font-family: "Geist Mono", monospace; font-size: 17px; text-align: right; }
+  .take { font-family: "Instrument Serif", Georgia, serif; font-size: 36px; line-height: 1.15; margin-top: 14px; }
+  .take em { color: var(--sand); }
+  .panel p.small { font-size: 14px; color: var(--mist); margin-top: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- ================= Slide 1: title ================= -->
+<section class="slide grain" id="s1">
+  <img class="tile" src="assets/hero_tile_masks.jpg" alt="">
+  <div class="scan"></div>
+  <div class="fade"></div>
+  <div class="corner" style="left:680px;top:96px;border-width:1px 0 0 1px"></div>
+  <div class="corner" style="right:40px;bottom:80px;border-width:0 1px 1px 0"></div>
+
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">Greenathon 1.0 · Coastal-FoundationSeg</span>
+  </div>
+
+  <div class="readout"><div class="hud">Test tile · unseen</div><div class="big">640 × 640</div><div class="hud" style="margin-top:6px">7 litter classes</div></div>
+
+  <div class="hero">
+    <div class="hud kicker">Challenge 1 · Drone litter segmentation · Tunisian coast</div>
+    <h1 class="serif">Every piece<br><em><i>of litter.</i></em></h1>
+    <p class="sub">SAM&nbsp;2 in the training pipeline, a model small enough to run live on a phone, and a test set that never leaks.</p>
+    <div class="chips">
+      <span class="chip"><span class="dot" style="background:var(--shallow)"></span>YOLO26n-seg · 3.1 M params</span>
+      <span class="chip"><span class="dot" style="background:var(--leaf)"></span>SAM 2 pseudo-labels</span>
+      <span class="chip"><span class="dot" style="background:var(--human)"></span>Live on device</span>
+    </div>
+  </div>
+
+  <div class="foot"><span class="hud">Team name · Member 1 · Member 2 · Member 3</span><span class="hud">ENSIT Tunis · 06 · 12 · 2026</span></div>
+</section>
+
+<!-- ================= Slide 2: content (real P1/P2 numbers) ================= -->
+<section class="slide grain" id="s2">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">P1 · Data · Leak-free split</span>
+    <span class="pill">02 / 10</span>
+  </div>
+
+  <div class="body">
+    <div class="hud kicker">Finding · the official split leaks</div>
+    <h2 class="serif">A test set that <em><i>never saw</i></em> training</h2>
+    <p class="lead">1,423 of the 1,440 official test tiles share a source photo with the training set.</p>
+
+    <div class="stats">
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--shallow)"></span>Clean train / val / test</div><div class="v">5,894 <small>/ 814 / 803</small></div></div>
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--leaf)"></span>Leakage gate</div><div class="v">0 <small>shared · PASS</small></div></div>
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--sand)"></span>Class ratio max/min</div><div class="v">9.5 <small>→ 3.0</small></div></div>
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--human)"></span>mAP inflated by the leak</div><div class="v">+17 <small>pts</small></div></div>
+    </div>
+
+    <div class="row">
+      <div class="glass panel">
+        <div class="hud">Same model, two test sets · mask mAP50-95</div>
+        <div class="bars">
+          <div class="bar"><span>Official test (leaky)</span><div class="track"><div class="fill" style="width:72.1%;background:var(--mist)"></div></div><span class="val">0.721</span></div>
+          <div class="bar"><span>Our clean test</span><div class="track"><div class="fill" style="width:55.2%;background:linear-gradient(90deg,var(--shallow),var(--leaf))"></div></div><span class="val">0.552</span></div>
+        </div>
+        <p class="small">P2 baseline YOLO26n-seg, 40 epochs, mean of 3 seeds (std 0.007).</p>
+      </div>
+      <div class="glass panel">
+        <div class="hud">Takeaway</div>
+        <p class="take">The leak adds <em><i>17 points</i></em>. We report the honest score.</p>
+        <p class="small">Split grouped by source photo and neighbouring frames, with a gap; near-duplicate check, rotation-invariant.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+</section>
+
+</body>
+</html>
