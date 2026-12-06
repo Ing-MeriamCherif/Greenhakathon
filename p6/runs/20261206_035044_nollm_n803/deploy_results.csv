@@ -1,0 +1,7 @@
+format,threads,mask_mAP50_95,mask_mAP50,mAP_delta_vs_fp32_pts,p50_ms,p95_ms,fps,size_MB,joules_per_image,fps_per_watt
+onnx_fp32,4,0.5242,0.6631,0.0,62.5,106.1,14.54,10.62,None,None
+onnx_int8,4,0.5075,0.655,-1.67,72.8,110.9,13.14,3.3,None,None
+ncnn_fp32,4,0.5242,0.6631,0.0,86.9,138.2,10.35,10.45,None,None
+ncnn_fp16,1,0.5245,0.6632,0.03,145.0,174.7,6.81,5.3,None,None
+ncnn_fp16,2,0.5245,0.6632,0.03,105.0,149.2,9.04,5.3,None,None
+ncnn_fp16,4,0.5245,0.6632,0.03,108.3,182.2,8.65,5.3,None,None

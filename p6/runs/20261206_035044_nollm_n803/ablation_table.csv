@@ -1,0 +1,6 @@
+experiment,seeds,test_mask_mAP50_95,std,test_mask_mAP50,test_mIoU,official_mask_mAP50_95
+No balancing (ablation),1,0.5371,0.0,0.6882,0.6429,0.7225
+P2 baseline,3,0.5518,0.0068,0.7017,0.5909,0.7206
+Control: P2 + 20 epochs,3,0.54,0.0089,0.6911,0.5878,0.73
+P3: SAM 2 labels only,3,0.5264,0.0063,0.7093,0.595,0.6647
+P3 final: SAM 2 + fine-tune,3,0.5541,0.0123,0.7098,0.6206,0.7219

@@ -1,0 +1,26 @@
+{
+ "args": {
+  "sample": 803,
+  "max_rounds": 2,
+  "workers": 2,
+  "no_llm": false
+ },
+ "llm": "openai/gpt-oss-120b",
+ "python": "3.12.14",
+ "started": "2026-12-06 03:56:57",
+ "versions": {
+  "langgraph": "1.2.25",
+  "langchain-core": "1.9.1",
+  "langchain-groq": "1.2.1",
+  "onnxruntime": "1.32.0",
+  "ncnn": "1.0.20261020",
+  "pycocotools": "2.0.11"
+ },
+ "seconds": 127.7,
+ "rounds": 1,
+ "experiments": 12,
+ "pareto_front": [
+  "onnx_fp32\u00b74t",
+  "ncnn_fp16\u00b74t"
+ ]
+}
