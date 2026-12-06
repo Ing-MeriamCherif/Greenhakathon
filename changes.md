@@ -51,7 +51,15 @@ Your work fits the challenge only partly. The challenge is **litter segmentation
 - Why YOLO26n (it is the size that runs on the Pi 3B+ with 1 GB of RAM; family 2 is NMS-free, which helps on an embedded board), 640 px (the tile size, and the jury measures at 640), defaults (the rules say "sans modification").
 - Optional, for the +5 bonus: the same notebook with `MODEL=yolo11n-seg.pt` (family 1) gives a second family under the same conditions.
 
-### ⏳ P3. Foundation-model contribution (30 pts) — SAM 2 labels made, training to run on Kaggle
+### ✅ P3. Foundation-model contribution (30 pts) — DONE (Dec 6)
+**Changes made (Dec 6)**
+- P3 (SAM 2 labels only, 3 seeds): clean test 0.526 (−2.5 vs P2). The model learned SAM 2's outline style (`p3/results/`).
+- P3 final = SAM 2 pre-training → 20-epoch fine-tune on the annotator masks (3 seeds): **0.554 ± 0.012** mAP50-95, 0.710 mAP50, **0.621 mIoU** (`p3/results_ft/`).
+- Control = P2 + the same 20 epochs without SAM 2 (3 seeds): 0.540 ± 0.009 (`p2/results_ft_control/`). It overfits: clean test down, leaky official test up.
+- **SAM 2 effect at equal training budget: +1.4 mAP50-95, +1.9 mAP50, +3.3 mIoU.** Gain vs the P2 baseline (the grid's criterion): +0.2 mAP50-95, +0.8 mAP50, +3.0 mIoU.
+- Ablation rows: no balancing 0.537 → + balancing (P2) 0.552 → + 20 ep (control) 0.540 → + SAM 2 pre-training + 20 ep (P3 final) 0.554.
+- Final model: P3 final seed 0 (best val). All numbers in `results.md`.
+
 **Done (Dec 5)**
 - **Contribution:** agreement-gated SAM 2 refinement of the train masks (`p3/sam_refine.py`). SAM 2.1-tiny is prompted with the box of each annotator polygon. Its mask is kept only if IoU with the annotator ≥ 0.75 and it forms one clean piece; otherwise the annotator's polygon stays.
 - **Why gated:** on 150 images, the median IoU between SAM 2 and the annotators is 0.90. SAM 2 is tighter around caps and bottles but sometimes fragments fabrics, and the val/test labels keep the annotators' style.
