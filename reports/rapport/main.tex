@@ -1,0 +1,343 @@
+% Rapport GREENATHON 1.0 — Challenge Coastal-FoundationSeg — équipe Karaxis
+% Compilation : pdflatex main.tex (deux passes) — voir README.md
+\documentclass[10pt,a4paper]{article}
+
+% ---------------------------------------------------------------- langue et polices (pdflatex)
+% babel-french n'est pas installé ici : typographie française saisie à la main, césure désactivée
+% (pour ne pas appliquer des motifs de césure anglais à un texte français).
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp}
+\usepackage{tgpagella}
+\usepackage{amsmath,amssymb}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{21C4}{\ensuremath{\rightleftarrows}}
+\DeclareUnicodeCharacter{03C3}{\ensuremath{\sigma}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{00B2}{\textsuperscript{2}}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\emergencystretch=3em
+
+% ---------------------------------------------------------------- mise en page
+\usepackage[a4paper,top=2cm,bottom=2cm,left=2cm,right=2cm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{flafter}
+\usepackage{booktabs,tabularx,makecell}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=4pt]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep,leftmargin=1.5em,topsep=2pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1pt}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{}{}[.]
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\titlespacing*{\paragraph}{0pt}{3pt}{0.5em}
+
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Tableau}
+\renewcommand{\refname}{Références}
+
+\newcommand{\pmm}{\,±\,}
+% Valeurs à reporter dès qu'elles sont disponibles (wattmètre au créneau jury, comparatif multi-architectures).
+\newcommand{\tbd}[1]{[#1]}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries CoastEye : technical report\par}
+\end{center}
+\vspace{2pt}
+
+\noindent Équipe Karaxis (Jesser Lahmer, Meriam Cherif) — GREENATHON~1.0, challenge Coastal-FoundationSeg, ENSIT, Tunis, 6 décembre 2026.
+
+\paragraph{Synthèse}
+Nous segmentons les sept classes de déchets de la base TUN-MED-MAR-UAV-LITTER avec un YOLO26n-seg (3,09\,M paramètres) qui tourne sur un smartphone. Le découpage officiel contient une fuite (1\,423 des 1\,440 tuiles de test partagent une photo source avec l'entraînement, +17 points de mask mAP), si bien que nous évaluons tout sur un test propre de 803 images jamais vues, en plus du test officiel. Notre contribution utilise SAM~2 comme professeur : ses masques remplacent ceux des annotateurs uniquement lorsque les deux concordent, l'élève est pré-entraîné sur ces masques puis affiné sur les masques humains. Sur 3 seeds, le modèle final atteint un mask mAP50-95 de 0,554\pmm0,012 et un mIoU de 0,621\pmm0,011 sur le test propre (0,704 et 0,772 sur le test officiel avec \texttt{pycocotools}). Quantifié en INT8, il tourne à 12,1 images/s avec une latence p95 de 94\,ms sur un Redmi Note 10 5G, sans perte de précision. Le rapport suit la grille d'évaluation : une section par partie, une sous-section par critère. Aucune base de données externe n'est utilisée ; seuls des poids publics pré-entraînés le sont (YOLO26n-seg sur COCO, SAM~2.1-tiny).
+
+% ================================================================ P1
+\section{P1 — Préparation des données}
+
+\subsection{Statistiques de la base et équilibrage des classes}
+Nous utilisons l'export Roboflow officiel v1~\cite{data} (CC BY 4.0) : 9\,539 tuiles de 640×640, 20\,767 objets et 7 classes (Cardboard, Fabrics, Glass, Metal, Other, Plastic, Wood). Les tuiles proviennent de trois sources identifiables au nom de fichier : images extraites de vidéos (6\,611), tuiles de photos DJI (2\,243) et images isolées (684) ; environ 26\,\% sont des copies tournées. Selon la définition COCO, 3,4\,\% des objets sont petits, 59,3\,\% moyens et 37,3\,\% grands. La base est très déséquilibrée : dans l'entraînement, le plastique compte 6\,419 objets contre 675 pour le bois, soit un rapport max/min de 9,5 (tableau~\ref{tab:split}).
+
+L'équilibrage porte sur l'entraînement uniquement (\texttt{p1/balance.py}) et procède par copier-coller d'instances~\cite{copypaste}. Chaque objet d'une classe rare est découpé selon son polygone, transformé (rotation de 0 à 360°, échelle de 0,8 à 1,2, miroir, luminosité ±10\,\%) puis collé sur une tuile peu chargée et sans plastique. Le simple sur-échantillonnage d'images ne convient pas : le plastique est présent dans la plupart des tuiles, et répéter les images rares le répéterait aussi. Les 1\,192 tuiles ajoutées portent chaque classe à au moins 2\,140 objets ; le rapport max/min passe de 9,5 à 3,0 (figure~\ref{fig:balance}). Le modèle est entraîné exclusivement sur cette base équilibrée ; la validation et le test gardent la distribution réelle des classes. L'ablation (§\ref{sec:abl}) montre que l'équilibrage apporte +2,2 points de mask mAP50-95, dont +12,4 sur Cardboard.
+
+\begin{table}[t]\centering\small
+\caption{Répartition avant et après équilibrage, et découpage sans fuite (objets par classe).}
+\label{tab:split}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Ensemble & Images & Objets & Cardb. & Fabr. & Glass & Metal & Other & Plastic & Wood\\
+\midrule
+Entraînement, avant équilibrage & 5\,894 & 13\,221 & 837 & 1\,768 & 1\,270 & 901 & 1\,351 & 6\,419 & 675\\
+Entraînement, après équilibrage & 7\,086 & 19\,304 & 2\,140 & 2\,141 & 2\,179 & 2\,145 & 2\,140 & 6\,419 & 2\,140\\
+Validation & 814 & 1\,443 & 155 & 118 & 184 & 71 & 148 & 712 & 55\\
+Test propre (jamais vu) & 803 & 1\,751 & 143 & 214 & 127 & 86 & 180 & 886 & 115\\
+Test officiel (tenu à part) & 1\,440 & 3\,291 & 237 & 427 & 283 & 218 & 328 & 1\,618 & 180\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.8\linewidth]{figures/class_counts.png}
+\caption{Objets par classe dans l'entraînement : découpage officiel, entraînement propre avant et après copier-coller.}
+\label{fig:balance}
+\end{figure}
+
+\subsection{Jeu de test composé d'images jamais vues}
+Dans le découpage officiel, 1\,423 des 1\,440 tuiles de test proviennent d'une image de vidéo ou d'une photo qui a aussi des tuiles en entraînement ou en validation, et 529 ont une quasi-copie en entraînement ; filtrer a posteriori ne laisserait que 17 images. Nous refaisons donc le découpage (\texttt{p1/make\_split.py}). Les tuiles officielles d'entraînement et de validation (8\,099) sont regroupées par source, et les sources voisines (60 numéros d'image de vidéo, ou 10 photos) forment un bloc. Les blocs reliés par une quasi-copie sont fusionnés ; les quasi-copies sont détectées par une vignette 32×32 et par une empreinte FFT polaire invariante à la rotation, dont le seuil est calibré sur les copies tournées de la base. Les blocs entiers sont répartis en entraînement, validation et test (≈ 80/10/10), puis une marge retire les 588 tuiles (7,3\,\%) voisines d'une source de validation ou de test. Un contrôle automatique (\texttt{p1/gate.py}) vérifie l'absence de source partagée, de source voisine et de quasi-copie entre l'entraînement et les ensembles d'évaluation, et il est rejoué sur la base finale équilibrée : résultat PASS. Le test propre (803 images) n'est utilisé ni pour l'entraînement ni pour la validation ; le test officiel est tenu à part et n'est jamais utilisé pour l'entraînement.
+
+\subsection{Contrôle visuel de la qualité des masques}
+Un contrôle automatique des 25\,789 objets ne relève aucun polygone invalide, 6 polygones minuscules et 55 doubles étiquettes (0,2\,\%), conservées telles que publiées pour ne pas modifier les étiquettes d'évaluation. Le contrôle visuel porte sur 48 images tirées au hasard en entraînement, validation et test, avec leurs masques superposés, et sur 12 images issues du copier-coller (\texttt{reports/p1/mask\_check\_*.jpg}). Les contours suivent bien les objets ; nous avons relevé quelques déchets non annotés et des classes ambiguës pour les objets écrasés (Cardboard, Plastic ou Metal). Ce contrôle a aussi motivé la contribution de P3 : les polygones des annotateurs incluent souvent du sable autour des petits objets.
+
+% ================================================================ P2
+\section{P2 — Baseline}
+
+\subsection{Réseau choisi parmi les familles proposées, entraîné sans modèle de fondation}
+La baseline est un YOLO26n-seg, de la famille 2 (« YOLO nouvelle génération »), entraîné sans aucun modèle de fondation, à partir des poids COCO publics, sur la base P1 équilibrée. Les hyperparamètres d'Ultralytics~8.4.227 sont conservés, conformément à la consigne d'une baseline sans modification ; seuls sont fixés la résolution (640\,px), 40 époques, un batch de 32, une patience de 20, le mode déterministe et les seeds 0, 1 et 2. L'entraînement a lieu sur Kaggle (2× T4).
+
+\subsection{Premiers résultats sur la validation et justification des choix}
+Sur la validation, la baseline obtient un mask mAP50-95 de 0,604\pmm0,005 et un mask mAP50 de 0,748\pmm0,008 ; sur le test propre, 0,552\pmm0,007 et 0,702\pmm0,012. Les trois seeds sont proches (écart-type de 0,7 point), si bien qu'une différence de plus de 1,5 point est un signal. Le choix du réseau est guidé par l'embarqué : YOLO26 se passe de NMS, ce qui supprime un post-traitement coûteux sur processeur mobile, et la taille nano (3,09\,M paramètres, 10,4 GFLOPs) est celle qui permet de viser le premier niveau de FPS (≥ 10) dans la catégorie « ordinateur monocarte ou smartphone ». La baseline et le modèle final partagent le même réseau, si bien que le gain de P3 est mesuré sur le modèle réellement déployé. La résolution de 640\,px est celle des tuiles et des mesures embarquées. Les 40 époques sont justifiées par la courbe de validation : la meilleure époque est la 35\textsuperscript{e} et la courbe s'aplatit ; le contrôle de P3 confirme que 20 époques de plus font sur-apprendre.
+
+% ================================================================ P3
+\section{P3 — Contribution scientifique : modèles de fondation}
+
+\subsection{Méthode mise en œuvre : pseudo-annotation par SAM~2 filtrée par accord}
+Nous utilisons SAM~2.1-tiny comme professeur pour raffiner les masques d'entraînement (\texttt{p3/sam\_refine.py}). Pour chaque polygone d'annotateur $M_A$, SAM~2 reçoit la boîte englobante comme invite. Son masque $M_S$ remplace le polygone si $\mathrm{IoU}(M_S, M_A) \geq 0{,}75$ (même objet, seul le contour change) et si la plus grande composante connexe contient au moins 90\,\% de $M_S$ (réponse non fragmentée) ; sinon, le polygone de l'annotateur est conservé. Sur l'entraînement, 18\,294 des 19\,302 contours (94,8\,\%) sont raffinés ; 982 sont conservés faute d'accord et 26 parce que le masque est fragmenté. Sur 150 images, l'IoU médiane entre SAM~2 et les annotateurs est de 0,90. La validation et le test ne sont pas modifiés.
+
+L'élève YOLO26n-seg est ensuite pré-entraîné 40 époques sur ces masques, avec les réglages de la baseline, puis affiné 20 époques sur les masques originaux des annotateurs (mosaic coupé sur les 10 dernières époques, \texttt{warmup\_epochs=1}, \texttt{warmup\_bias\_lr=0}). Ce second temps est nécessaire : entraîné seulement sur les masques SAM~2, le modèle apprend le style de contour de SAM~2, alors que le test est annoté dans celui des annotateurs. Un contrôle reçoit les mêmes 20 époques à partir de la baseline, sans SAM~2, pour séparer l'effet de SAM~2 de celui de l'entraînement plus long. Le raffinement prend 39\,min hors ligne sur un GPU de portable et n'a aucun coût à l'inférence : le modèle déployé reste un YOLO26n-seg.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.6\linewidth]{figures/sam2_refine.jpg}
+\caption{Raffinement filtré par accord. Vert : polygone de l'annotateur. Magenta : masque SAM~2 accepté (IoU ≥ 0,75, une seule composante). SAM~2 retire le sable autour des bouchons et suit le bord réel des bouteilles.}
+\label{fig:sam}
+\end{figure}
+
+\subsection{Gain en mask mAP par rapport à la baseline}
+Sur le test propre (moyenne de 3 seeds), le modèle final obtient 0,554\pmm0,012 de mask mAP50-95 contre 0,552\pmm0,007 pour la baseline, soit +0,2 point, ce qui le place dans le palier « 0 à +2 points » de la grille. Le gain est plus net sur les autres mesures : +0,8 point de mask mAP50, +3,0 points de mIoU (significatif, §\ref{sec:stats}) et, à budget d'entraînement égal, +1,4 point de mask mAP50-95 face au contrôle. Évalué avec \texttt{pycocotools}, le modèle final améliore le mIoU de la baseline de 3,5 points (0,573 → 0,608).
+
+\subsection{Généralisation : performance sur des images jamais vues}
+Toutes les décisions sont prises sur la validation et tous les résultats sont donnés sur le test propre, dont aucune photo source n'a servi à l'entraînement ni à la validation. L'écart de 17 points entre le test officiel et le test propre mesure ce que la fuite aurait laissé croire. Le contrôle illustre l'enjeu : 20 époques de plus sans SAM~2 font baisser le score sur le test propre (−1,2 point) mais monter celui du test officiel (+0,9), signe d'un sur-apprentissage que seul un découpage sans fuite permet de voir. Avec le pré-entraînement SAM~2, les mêmes 20 époques ne sur-apprennent pas : les masques SAM~2 agissent comme un régularisateur et le gain se transfère aux images nouvelles.
+
+\subsection{Tableau d'ablation : gain mesuré de chaque contribution}\label{sec:abl}
+Le tableau~\ref{tab:abl} mesure chaque contribution. L'équilibrage (a → b) apporte +2,2 points de mask mAP50-95 (seed 0 contre seed 0, environ 3σ), concentrés sur les classes rares (Cardboard +12,4, Other +4,3). Les masques SAM~2 seuls (b → d) font perdre 2,5 points de mAP50-95 tout en faisant gagner du mAP50 (+0,8 sur le test, +1,9 sur la validation) : le modèle trouve aussi bien les objets mais adopte le contour serré de SAM~2, pénalisé aux seuils d'IoU stricts face aux masques des annotateurs, surtout sur le test officiel (−5,6). Le fine-tuning (e) récupère ce style et dépasse le contrôle à budget égal (c) de +1,4 point de mAP50-95, +1,9 de mAP50 et +3,3 de mIoU. Par classe, face au contrôle, le gain porte sur Metal (+4,2), Glass (+1,8), Fabrics (+1,7), Wood (+1,6) et Other (+1,1).
+
+\begin{table}[t]\centering\small
+\caption{Ablation (mask, moyenne\pmm écart-type sur les seeds, évaluateur Ultralytics ; mIoU sémantique sur 7 classes au seuil 0,25). Le contrôle (c) reçoit les mêmes 20 époques supplémentaires que (e), sans SAM~2.}
+\label{tab:abl}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{llcccccc}
+\toprule
+& Expérience & Seeds & \makecell{mAP50-95\\test propre} & \makecell{mAP50\\test propre} & \makecell{mIoU\\test propre} & \makecell{mAP50-95\\val} & \makecell{mAP50-95\\test officiel}\\
+\midrule
+a & Sans équilibrage & 1 & 0,537 & 0,688 & 0,643 & 0,587 & 0,723\\
+b & Baseline P2 (+ copier-coller) & 3 & 0,552\pmm0,007 & 0,702\pmm0,012 & 0,591\pmm0,011 & 0,604\pmm0,005 & 0,721\pmm0,002\\
+c & Contrôle : b + 20 ép., sans SAM~2 & 3 & 0,540\pmm0,009 & 0,691\pmm0,012 & 0,588\pmm0,017 & 0,603\pmm0,003 & 0,730\pmm0,006\\
+d & Masques SAM~2 seuls (40 ép.) & 3 & 0,526\pmm0,006 & 0,709\pmm0,006 & 0,595\pmm0,020 & 0,579\pmm0,012 & 0,665\pmm0,005\\
+e & \textbf{P3 final} : d + fine-tuning 20 ép. & 3 & \textbf{0,554\pmm0,012} & \textbf{0,710\pmm0,015} & \textbf{0,621\pmm0,011} & 0,604\pmm0,004 & 0,722\pmm0,004\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rigueur statistique : 3 entraînements, moyenne et écart-type}\label{sec:stats}
+Chaque bras (baseline, SAM~2 seul, P3 final, contrôle) est entraîné avec 3 seeds (0, 1, 2) et rapporté en moyenne\pmm écart-type ; les carnets Kaggle calculent ces statistiques automatiquement. Nous comparons les bras par un test de Welch bilatéral avec la taille d'effet de Cohen $d$ (tableau~\ref{tab:stats}). Avec 3 seeds, les intervalles de confiance à 95\,\% des moyennes de mAP50-95 restent larges (±1,7 point pour la baseline, ±3,1 pour P3 final, ±2,2 pour le contrôle ; loi de Student à 2 degrés de liberté). Le gain sur la baseline en mask mAP50-95 est donc dans le bruit, alors que le gain en mIoU (+3,0 points, $p=0{,}03$) est significatif ; il provient surtout de Metal (IoU de 0,47 à 0,70). Face au contrôle, l'effet de SAM~2 est fort ($d=1{,}3$ en mAP50-95, $d=2{,}3$ en mIoU) sans atteindre le seuil de 5\,\%. Le modèle final est le seed~0, choisi sur la validation (0,6085) ; le seed~2 a le meilleur score de test (0,568), mais le retenir reviendrait à sélectionner sur le test.
+
+\begin{table}[t]\centering\small
+\caption{Tests statistiques sur le test propre (3 seeds par bras, test de Welch bilatéral, $d$ de Cohen).}
+\label{tab:stats}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lccccl}
+\toprule
+Comparaison & Métrique & Écart (points) & $p$ & $d$ & Conclusion\\
+\midrule
+P3 final − baseline & mask mAP50-95 & +0,2 & 0,80 & 0,2 & dans le bruit\\
+P3 final − baseline & mIoU & +3,0 & 0,03 & 2,8 & gain significatif\\
+P3 final − contrôle & mask mAP50-95 & +1,4 & 0,19 & 1,3 & effet fort, non significatif à $n=3$\\
+P3 final − contrôle & mIoU & +3,3 & 0,06 & 2,3 & effet fort, à la limite\\
+Masques SAM~2 seuls − baseline & mask mAP50-95 & −2,5 & 0,009 & −3,9 & perte significative\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Originalité : justification par les images de drone et état de l'art}
+La contribution part d'une caractéristique des images de drone : les déchets sont petits, fins et souvent brillants sur un sable clair, et les polygones tracés à la main englobent du sable autour d'eux. Sur un petit objet, quelques pixels de sable représentent une grande part du masque, ce que pénalisent les seuils d'IoU stricts du mask mAP50-95. SAM et SAM~2~\cite{sam,sam2} tracent des contours plus serrés mais se trompent sur les objets mous, et leur sortie prise telle quelle propage ces erreurs et impose leur style. Notre filtre par accord relève de l'apprentissage avec étiquettes bruitées : le professeur n'est accepté que là où il confirme l'humain. Le schéma « pré-entraînement sur pseudo-étiquettes, puis fine-tuning sur les étiquettes humaines » reprend l'auto-entraînement~\cite{noisystudent,zoph}, mais pour corriger un décalage de style d'annotation plutôt qu'un manque de données ; notre ablation montre d'ailleurs que les pseudo-étiquettes seules dégradent le score, ce que le fine-tuning corrige. Enfin, si le suivi des déchets de plage par drone est établi~\cite{martin}, la segmentation légère et embarquée sur une base tunisienne l'est beaucoup moins.
+
+% ================================================================ P4
+\section{P4 — Résultats sur le jeu de test}
+
+\subsection{Mask mAP50-95 sur le jeu de test}
+Les prédictions soumises (\texttt{Karaxis\_predictions.json}) sont au format de résultats COCO demandé, avec un masque RLE à pleine résolution, une boîte et un score par objet (modèle final seed~0, confiance 0,001, NMS IoU 0,7, au plus 100 objets par image). Nous les évaluons avec \texttt{pycocotools}~\cite{coco}, l'outil du jury (tableau~\ref{tab:p4}) : 0,704 de mask mAP50-95 sur le test officiel et 0,522 sur le test propre. Par classe, sur le test propre : Glass 0,848, Metal 0,635, Plastic 0,632, Wood 0,468, Fabrics 0,439, Cardboard 0,363, Other 0,270. \texttt{pycocotools} donne 2 à 3 points de moins que l'évaluateur d'Ultralytics pour tous les modèles (0,522 contre 0,546 pour le seed 0), à cause de l'appariement des prédictions et des objets ; le mIoU concorde (0,577 contre 0,580). Si le jury fournit son fichier d'annotations, \texttt{p4/predict\_coco.py --gt} aligne les identifiants d'images et de classes par nom.
+
+\begin{table}[t]\centering\small
+\caption{Scores \texttt{pycocotools} du modèle final (seed 0).}
+\label{tab:p4}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lccccc}
+\toprule
+& Mask mAP50-95 & Mask mAP50 & Mask mAP75 & Box mAP50-95 & mIoU (seuil 0,5)\\
+\midrule
+Test officiel (1\,440 images) & \textbf{0,704} & 0,875 & 0,802 & 0,762 & \textbf{0,772}\\
+Test propre (803 images, jamais vues) & 0,522 & 0,663 & 0,582 & 0,566 & 0,608\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{mIoU sur le jeu de test}
+Le mIoU est calculé sur les 7 classes de déchets, fond exclu, à partir des masques prédits au-dessus d'un seuil de confiance. Ce seuil est choisi sur la validation par balayage de 0,1 à 0,8 : le maximum est atteint à 0,5 (0,668, contre 0,652 à 0,25), et il est appliqué tel quel au test. Le mIoU vaut 0,772 sur le test officiel et 0,608 sur le test propre.
+
+% ================================================================ P5
+\section{P5 — Déploiement embarqué et efficacité énergétique}
+La carte est un smartphone en exécution locale, de la catégorie « ordinateur monocarte ou smartphone » : Xiaomi Redmi Note 10 5G (M2103K19G), Android 13, SoC MediaTek Dimensity 700 (MT6833 ; 2× Cortex-A76 à 2,2\,GHz et 6× Cortex-A55, GPU Mali-G57 MC2), 4\,Go de RAM (3,6\,Go visibles par Android). Sauf mention contraire, les mesures utilisent l'outil de benchmark officiel de LiteRT lancé sur le téléphone par \texttt{phone\_bench.py}, à 640×640 : 300 inférences après 20 de chauffe, CPU sur 4 threads, applications fermées, téléphone froid et débranché. Le tableau~\ref{tab:p5} résume les mesures par critère.
+
+\begin{table}[t]\centering\small
+\caption{Mesures sur le smartphone (modèle final INT8, CPU 4 threads, 640×640) et barème de la catégorie.}
+\label{tab:p5}
+\begin{tabularx}{\linewidth}{lXl}
+\toprule
+Critère & Mesure & Barème\\
+\midrule
+FPS & \textbf{12,1} (passe officielle) ; 11,6 à 12,1 sur toutes les passes officielles ; 11,8 tenus sur 22\,min (15\,000 images) ; application complète ≈ 10 & ≥ 10 : niveau 1\\
+Latence & p50 \textbf{81,5}\,ms ; p95 \textbf{94,3}\,ms (94 à 107\,ms sur toutes les passes) ; moyenne 82,4\,ms & p95 < 150\,ms : 4 pts\\
+Ressources & RAM de pointe 65\,Mo ; modèle 3,2\,Mo (10,7\,Mo en FP32) & —\\
+Énergie & jauge de batterie : 2,95\,W, 0,25\,J/image, 4,0 FPS/W ; wattmètre USB : \tbd{à compléter : W au repos, W en charge, J/image, FPS/W} & —\\
+Température & CPU de 33 à 54\,°C, surface 34\,°C, batterie 29\,°C ; état thermique Android 0, aucun ralentissement & —\\
+Quantification & mask mAP50-95 sur le test propre : \texttt{.pt} 0,546 → INT8 0,549 (Ultralytics) ; 0,522 → 0,521 (\texttt{pycocotools}) : aucune perte & —\\
+Complexité & 3,09\,M paramètres ; 10,4 GFLOPs (≈ 5,2 GMACs) à 640×640 & —\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Export dans un format adapté à la carte}
+Le modèle final est exporté du \texttt{.pt} vers LiteRT (\texttt{.tflite}), le format natif d'Android, en INT8 complet (poids et activations), en W8A32 et en FP32, à 640×640 (\texttt{phone/export\_phone.py}). Nous fournissons aussi des exports ONNX (FP32, INT8 statique) et NCNN (FP32, FP16) pour d'autres cartes (\texttt{p5/export.py}). Le format retenu est le LiteRT INT8, qui domine sur tous les axes (§\ref{sec:energy}).
+
+\subsection{Modèle qui tourne sur la carte choisie}
+Le modèle tourne localement sur le téléphone, sans connexion, de deux façons : dans l'outil de benchmark de LiteRT pour les mesures, et dans notre application Android CoastEye, qui l'exécute sur le flux de la caméra, dessine les masques et diffuse le résultat en Wi-Fi. L'application atteint 8,3 à 9,2 images/s de bout en bout (environ 10 vue depuis l'ordinateur) grâce à un pipeline en trois étages, qui apporte +15\,\% par rapport à une exécution séquentielle. Nous y avons identifié un défaut de LiteRT : l'API \texttt{Interpreter} ignorait le nombre de threads demandé et s'exécutait sur un seul cœur (142\,ms), alors que l'API \texttt{CompiledModel} le respecte (≈ 100\,ms). Notre première cible, un Raspberry Pi 3B+, plafonnait à 0,5 image/s, son processeur étant bloqué à 600\,MHz par une alimentation insuffisante ; c'est ce qui a motivé le passage au smartphone.
+
+\subsection{FPS sur la carte}
+Le modèle INT8 atteint \textbf{12,1 images/s} sur la passe officielle de 300 images, téléphone froid. Toutes nos passes officielles restent au-dessus du seuil de 10 images/s du premier niveau : 11,7 images/s téléphone débranché, 11,6 en charge, et 11,8 images/s tenus en continu pendant 22 minutes (15\,000 images). L'outil mesure le réseau seul ; l'application complète, avec caméra, dessin des masques et serveur web, atteint 8,3 à 9,2 images/s dans son benchmark interne et environ 10 images/s vue depuis l'ordinateur, téléphone froid. À titre de comparaison, le même pipeline complet tournait à 0,5 image/s sur le Raspberry Pi 3B+, soit un téléphone 8 à 16 fois plus rapide selon l'alimentation du Pi.
+
+\subsection{Latence par image : p50 et p95}
+La latence médiane est de 81,5\,ms et le 95\textsuperscript{e} centile de 94,3\,ms (moyenne 82,4\,ms) sur la passe officielle ; sur l'ensemble des passes officielles, le p95 reste entre 94 et 107\,ms, sous le seuil de 150\,ms du meilleur palier. La latence dépend de l'état du téléphone : après trois heures de tests, en charge et à 36\,°C, elle passe à 111\,ms ; laisser une autre application tourner en arrière-plan la porte à environ 116\,ms.
+
+\subsection{Ressources : RAM et taille du modèle}
+La RAM de pointe mesurée par l'outil est de 65\,Mo pour le modèle INT8 sur CPU (96\,Mo en FP32, 157\,Mo sur GPU). Le fichier INT8 pèse 3,2\,Mo, contre 10,7\,Mo en FP32 et 6,3\,Mo pour le \texttt{.pt}.
+
+\subsection{Énergie : puissance, énergie par image et FPS/W}\label{sec:energy}
+L'énergie est mesurée sur une exécution continue de 22 minutes (15\,000 images à 11,8 images/s), téléphone débranché, à partir de la chute de la batterie (60 à 55\,\%) et de sa tension. La puissance du téléphone entier, écran allumé, est de 2,95\,W, soit 0,25\,J/image et 4,0 FPS/W. Cette estimation est conservatrice : elle inclut l'écran et le système. La mesure au wattmètre USB demandée par le cahier des charges est réalisée au créneau du jury : \tbd{à compléter}. La figure~\ref{fig:pareto} place les six variantes format × processeur selon la précision, la latence et l'énergie : l'INT8 sur CPU est le plus rapide et le plus sobre (82\,ms, 0,24\,J/image) ; le GPU du téléphone est plus lent (138\,ms en FP32, 155\,ms en INT8) et NNAPI n'offre aucun accélérateur sur ce téléphone.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/pareto_phone.png}
+\caption{Précision en fonction de la latence et de l'énergie sur le Redmi Note 10 5G (modèle final, six variantes). Le front de Pareto est marqué en noir. L'énergie de l'INT8 sur CPU est mesurée ; celle des autres variantes est estimée à puissance égale.}
+\label{fig:pareto}
+\end{figure}
+
+\subsection{Température et ralentissement thermique}
+Pendant la passe officielle, le processeur passe de 33 à 54\,°C, la surface reste à 34\,°C et la batterie à 29\,°C ; l'état thermique Android reste à 0 dans toutes les passes officielles, et le débit de 11,8 images/s est tenu sans baisse pendant 22 minutes d'inférence continue. Sur une longue session en charge, le ralentissement apparaît : à 36\,°C, les cœurs rapides sont limités à 1,1–1,8\,GHz au lieu de 2,2\,GHz et la latence passe de 83 à 111\,ms. Les mesures officielles sont donc faites sur un téléphone froid et débranché.
+
+\subsection{Précision conservée après quantification}
+La perte est mesurée sur les 803 images du test propre, avec le même évaluateur pour chaque fichier : 0,546 de mask mAP50-95 pour le \texttt{.pt}, 0,549 pour l'INT8 complet et 0,548 pour le W8A32 (évaluateur Ultralytics) ; avec \texttt{pycocotools}, 0,522 pour le \texttt{.pt} et 0,521 pour l'INT8, et un mIoU de 0,608 contre 0,602. Les écarts restent dans le bruit entre seeds (0,7 à 1,2 point). La quantification INT8 de LiteRT, calibrée sur 25\,\% des images de validation (jamais sur le test), ne coûte donc aucune précision. À titre de comparaison, mesurée par l'agent avec \texttt{pycocotools} (P6), une quantification ONNX statique limitée aux convolutions perd 1,7 point, alors que NCNN en FP16 ne perd rien (+0,03).
+
+\subsection{Complexité : MACs ou FLOPs et nombre de paramètres}
+Le modèle compte 3,09\,M paramètres (2,7\,M après fusion des couches de normalisation) et demande 10,4 GFLOPs, soit environ 5,2 GMACs, pour une image de 640×640.
+
+% ================================================================ P6
+\section{P6 — Agents IA}
+
+\subsection{Agent scientifique qui lance plusieurs expériences et journalise les paramètres}
+Nous automatisons les expériences de déploiement avec un agent LangGraph (\texttt{p6/agent/}) piloté par un LLM réel (Groq, \texttt{openai/gpt-oss-120b}) selon le principe ReAct~\cite{react}, où le modèle alterne raisonnement et appels d'outils. Un planificateur, sous-graphe ReAct, lit les résultats d'entraînement et les formats exportés au moyen d'outils, puis produit un plan JSON : formats, nombres de threads et raison de chaque choix. Les expériences s'exécutent ensuite en parallèle, un sous-graphe par format, chacun enchaînant vérification du cache, inférence, score COCO et journalisation. Un analyste, second sous-graphe ReAct, lit les tableaux produits et peut demander un second tour d'expériences. Chaque paramètre et chaque résultat est consigné dans \texttt{experiments.jsonl}, et chaque nœud, appel d'outil et appel au LLM (texte, tokens, durée) dans \texttt{trace.jsonl}. Lors de l'exécution réelle sur les 803 images du test propre (128\,s, 4 appels au LLM, environ 3\,900 tokens), le planificateur a lancé 12 expériences (4 formats × 1, 2 et 4 threads) ; l'analyste a conclu que le FP16 est sans perte, que l'INT8 statique perd 1,67 point et que NCNN FP16 est le format recommandé, sans juger utile un second tour.
+
+\subsection{Calcul automatique des métriques et construction des ablations}
+Les métriques sont calculées sans intervention : pour l'entraînement, chaque carnet Kaggle évalue chaque seed sur la validation, le test propre et le test officiel (mask et box mAP, mAP par classe, mIoU, paramètres, GFLOPs) puis calcule moyenne et écart-type ; pour le déploiement, l'agent mesure le mask mAP COCO de chaque format, la perte par rapport au FP32 et la latence p50/p95. Un sous-graphe d'agrégation construit ensuite automatiquement le tableau d'ablation à partir des résumés des seeds, avec les mêmes valeurs que le tableau~\ref{tab:abl}.
+
+\subsection{Courbe de Pareto précision–latence–énergie et schéma du workflow}
+Le même sous-graphe d'agrégation trace la courbe précision–latence et marque le front de Pareto ; l'axe énergie est ajouté dès que les mesures du wattmètre sont renseignées dans \texttt{p6/watts.json}, et la courbe du téléphone (figure~\ref{fig:pareto}) est produite automatiquement par \texttt{phone/pareto.py}. Le schéma du workflow (figure~\ref{fig:agent}) est généré à chaque exécution, ainsi que sa version Mermaid produite par LangGraph et une frise chronologique montrant l'exécution parallèle des sous-graphes.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\linewidth]{figures/p6_workflow.png}
+\caption{Workflow de l'agent : sous-graphes ReAct (planificateur, analyste), sous-graphes d'expérience exécutés en parallèle et agrégation.}
+\label{fig:agent}
+\end{figure}
+
+% ================================================================ P7
+\section{P7 — Rapport et pitch}
+
+\subsection{Code, paramètres, versions et seeds}
+Le tableau~\ref{tab:repro} récapitule versions, paramètres et seeds ; ils sont aussi journalisés à chaque exécution (\texttt{*\_env.json}, \texttt{run\_meta.json}). Le code fourni couvre chaque étape : découpage, contrôle anti-fuite et équilibrage (\texttt{p1/}), raffinement SAM~2 (\texttt{p3/}), un carnet Kaggle par expérience (\texttt{kaggle/}), prédictions et évaluation COCO (\texttt{p4/}), export, inférence, benchmarks et application (\texttt{p5/}, \texttt{phone/}), agent (\texttt{p6/}) et mission simulée (\texttt{sim/}). Chaque dossier contient les commandes de reproduction, et \texttt{results.md} rassemble tous les chiffres. Les livrables comprennent le modèle (\texttt{.pt} et \texttt{.onnx}), le code, le fichier des paramètres et des versions, les résultats des 3 seeds sur le test, le schéma du workflow de l'agent et la courbe précision–latence–énergie.
+
+\begin{table}[t]\centering\small
+\caption{Versions, paramètres et seeds.}
+\label{tab:repro}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Entraînement & Kaggle, 2× Tesla T4 ; Python 3.13.16 ; PyTorch 2.11.0+cu130 ; CUDA 13.0 ; Ultralytics 8.4.227 ; YOLO26n-seg (poids COCO publics)\\
+Hyperparamètres & 640\,px, batch 32, 40 époques (baseline, SAM~2, ablation), patience 20, déterministe, valeurs Ultralytics par défaut ; fine-tuning et contrôle : 20 époques, \texttt{warmup\_epochs=1}, \texttt{warmup\_bias\_lr=0}\\
+Seeds & 0, 1, 2 pour la baseline, SAM~2 seul, P3 final et le contrôle ; 0 pour l'ablation sans équilibrage, le découpage et l'équilibrage\\
+Professeur & SAM~2.1-tiny (poids publics, via Ultralytics) ; IoU ≥ 0,75 ; plus grande composante ≥ 90\,\%\\
+Évaluation & pycocotools 2.0.11 (P4, agent) ; évaluateur Ultralytics (ablation, moyenne\pmm écart-type)\\
+Embarqué & LiteRT (\texttt{ai-edge-litert} ≥ 2.3) ; onnxruntime 1.32.0 ; ncnn 1.0.20261020\\
+Agent & LangGraph 1.2.25 ; langchain-core 1.9.1 ; langchain-groq 1.2.1 ; LLM \texttt{openai/gpt-oss-120b}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Rapport : méthode, résultats, analyse statistique et limites}
+Ce rapport tient en moins de 10 pages ; la méthode est décrite en P1–P3, les résultats en P3–P5, l'analyse statistique en §\ref{sec:stats}. Ses limites sont les suivantes. Le gain sur la baseline en mask mAP50-95 est faible (+0,2 point) et non significatif ; l'apport de SAM~2 se lit en mIoU et face au contrôle, et cinq seeds par bras resserreraient les intervalles. L'ablation sans équilibrage et le comparatif multi-architectures reposent sur un seul seed, et le seuil d'accord de 0,75 est raisonné mais pas balayé. Le test étant annoté à la main, le mAP50-95 favorise le style des annotateurs et peut pénaliser des masques plus fidèles à l'objet (ligne d du tableau~\ref{tab:abl}). L'énergie est estimée par la jauge de batterie et inclut tout le téléphone, et la latence du benchmark couvre le réseau seul. Enfin, la simulation suppose un sol plat, une caméra au nadir et un terrain fait de tuiles juxtaposées ; elle ne remplace pas un vol réel.
+
+\subsection{Pitch de 5 minutes avec démonstration}
+Le pitch présente le problème, la fuite du découpage officiel, la méthode, l'ablation et les mesures embarquées. La démonstration se fait en direct sur le téléphone mesuré : l'application CoastEye segmente des images de drone puis le flux de la caméra, et le résultat s'affiche sur l'ordinateur en Wi-Fi ; la console de mission simulée et la trace de l'agent servent de support en cas de besoin.
+
+% ================================================================ bonus
+\section{Bonus}
+
+\subsection{Comparatif multi-architectures}\label{sec:multiarch}
+Trois des huit familles proposées sont entraînées dans des conditions identiques : base P1 équilibrée et sans fuite, réglages Ultralytics par défaut (40 époques, 640\,px, batch 32, patience 20), seed 0, même matériel et même code d'évaluation (\texttt{kaggle/p2\_run.py}) ; le tableau~\ref{tab:multiarch} est produit par \texttt{multiarch/compare\_arch.py}. Ultralytics ne publiant pas de poids de segmentation pour YOLO12, \texttt{yolo12n-seg} est initialisé avec les poids publics de détection COCO (691 tenseurs sur 753), sa tête de masques partant de zéro, ce qui avantage légèrement YOLO11 et YOLO26. Les familles 5 à 8 (DETR) n'ont pas de tête de segmentation dans Ultralytics, et en ajouter une ne tenait pas dans la durée du challenge.
+
+YOLO26n-seg obtient le meilleur mask mAP50-95 sur la validation (0,609) et sur le test propre (0,559). Son avance sur YOLO12n-seg (+4,0 points) dépasse largement le bruit entre seeds ; celle sur YOLO11n-seg (+1,3 point) est à la limite du bruit (≈ 2σ). YOLO11n-seg, un peu plus léger (2,86\,M paramètres, 9,9 GFLOPs), obtient le meilleur mIoU (0,626) et le meilleur score sur le test officiel (0,724), mais perd nettement sur Cardboard (0,382 contre 0,478) et Other (0,239 contre 0,290). YOLO12n-seg, pénalisé par sa tête de masques entraînée de zéro, est derrière sur presque toutes les classes. Ce comparatif confirme le choix de YOLO26n-seg, qui offre en outre l'avantage de se passer de NMS sur la carte.
+
+\begin{table}[t]\centering\small
+\caption{Comparaison standardisée des familles (seed 0, sans modèle de fondation). L'écart entre seeds de la baseline étant d'environ 0,7 point, les différences inférieures à ≈ 1,5 point sont dans le bruit.}
+\label{tab:multiarch}
+\begin{tabular}{llcccccc}
+\toprule
+Réseau & Famille & \makecell{Param.\\(M)} & \makecell{GFLOPs\\@640} & \makecell{mAP50-95\\val} & \makecell{mAP50-95\\test propre} & \makecell{mIoU\\test propre} & \makecell{mAP50-95\\test officiel}\\
+\midrule
+YOLO11n-seg & 1 · CNN léger & 2,86 & 9,9 & 0,593 & 0,546 & \textbf{0,626} & \textbf{0,724}\\
+YOLO26n-seg & 2 · sans NMS & 3,09 & 10,4 & \textbf{0,609} & \textbf{0,559} & 0,580 & 0,720\\
+YOLO12n-seg & 3 · attention & 2,84 & 10,8 & 0,580 & 0,519 & 0,573 & 0,714\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Expérimentation UAV par simulation}
+Faute de drone, nous simulons l'environnement du modèle tout en gardant le modèle réel (\texttt{sim/}). Une station sol fait voler un quadricoptère simulé selon un plan en allers-retours au-dessus d'une plage de 44,8 × 22,4\,m, construite à partir de 98 tuiles du test (155 déchets de vérité terrain). Le vol subit du vent et des rafales, les capteurs sont bruités (GNSS σ = 0,35\,m, baromètre, boussole) et la batterie se décharge jusqu'au retour automatique. Les tuiles sont transmises à la carte : le téléphone exécute le modèle final dans le navigateur (onnxruntime-web), après vérification de son empreinte SHA-256, et sa sortie est identique à celle de la référence Python (11 détections sur 11, IoU des masques de 1,00). Si la carte prend du retard, le drone ralentit ou abandonne des photos. Les détections sont géoréférencées à partir de la pose estimée, recalées par ORB et RANSAC, fusionnées en une carte GeoJSON, puis comparées à la vérité terrain. Avec un worker onnxruntime sur 4 threads (111\,ms par tuile), la mission obtient un rappel de 0,92, une précision de 0,76, un F1 de 0,83 et une erreur de géolocalisation moyenne de 0,42\,m, sans perdre de photo à 3\,m/s ; le recalage fait passer la précision de 0,46 (GNSS brut) à 0,76.
+
+{\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{sam} A.~Kirillov et al. Segment Anything. In \emph{ICCV}, 2023.
+\bibitem{sam2} N.~Ravi et al. SAM 2: Segment Anything in Images and Videos. \emph{arXiv:2408.00714}, 2024.
+\bibitem{noisystudent} Q.~Xie, M.-T.~Luong, E.~Hovy, Q.~V.~Le. Self-training with Noisy Student improves ImageNet classification. In \emph{CVPR}, 2020.
+\bibitem{zoph} B.~Zoph et al. Rethinking Pre-training and Self-training. In \emph{NeurIPS}, 2020.
+\bibitem{copypaste} G.~Ghiasi et al. Simple Copy-Paste is a Strong Data Augmentation Method for Instance Segmentation. In \emph{CVPR}, 2021.
+\bibitem{martin} C.~Martin et al. Use of unmanned aerial vehicles for efficient beach litter monitoring. \emph{Marine Pollution Bulletin}, 2018.
+\bibitem{react} S.~Yao et al. ReAct: Synergizing Reasoning and Acting in Language Models. In \emph{ICLR}, 2023.
+\bibitem{coco} T.-Y.~Lin et al. Microsoft COCO: Common Objects in Context. In \emph{ECCV}, 2014.
+\bibitem{data} A.~Aouadi. TUN-MED-MAR-UAV-LITTER. Roboflow Universe, version 1, CC BY 4.0.
+\end{thebibliography}}
+
+\end{document}
