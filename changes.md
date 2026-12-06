@@ -25,8 +25,20 @@ Your work fits the challenge only partly. The challenge is **litter segmentation
 - Ask the organisers which test set the jury scores for P4: the official 1,440 tiles or their own.
 - Have a teammate look through `reports/p1/mask_check_*.jpg` too (a second pair of eyes for the 1 point).
 
-### ⏳ P2. Baseline (5 pts) — notebook ready, training to run on Kaggle
-**Ready (Dec 5)**
+### ✅ P2. Baseline (5 pts) — DONE (Dec 5)
+**Results (Kaggle, 3 seeds × 40 epochs, mean ± std)**: `p2/results/` (summary `p2_baseline_summary.csv/json`, curves, `best.pt` per seed)
+
+| Mask mAP | val | clean test | official test (leaky) |
+|---|---|---|---|
+| mAP50 | 0.748 ± 0.008 | **0.702 ± 0.012** | 0.893 ± 0.002 |
+| mAP50-95 | 0.604 ± 0.005 | **0.552 ± 0.007** | 0.721 ± 0.002 |
+
+- Test mIoU (conf 0.25) 0.591 ± 0.011. Weakest classes on the clean test (mask mAP50-95): Other 0.28–0.29, Cardboard 0.44–0.48. Best: Glass 0.83–0.85.
+- Official test is +0.17 mAP50-95 above the clean test: the leaked near-duplicates inflate it. Report the clean test as the real score.
+- Best val epoch = 35 of 40; the curve is flattening, so 80 epochs is still worth it for the final model.
+- Ablation (no copy-paste balancing, seed 0, same settings): clean-test mask mAP50-95 0.537 vs 0.560 for P2 seed 0, i.e. **balancing adds +2.2 pts** (≈ 3× the seed-to-seed std). Cardboard +12 pts, Other +4 pts. Official test is unchanged (0.723 vs 0.720). mIoU at conf 0.25 is lower with balancing (0.580 vs 0.643), mostly on Metal, so check its confidence threshold in P4. Results in `p3/ablation-results/unzipped/`.
+
+**Setup (Dec 5)**
 - Notebook `kaggle/p2_baseline.ipynb`, 2 cells: `cell1.py` (dependencies, Kaggle-safe) and `p2_run.py` (training + evaluation). The old notebook, which made its own leaky split, was removed.
 - What it does:
   - YOLO26n-seg (family 2), Ultralytics defaults with no foundation model; only epochs 40, image size 640, batch 32 and the seed are set;
@@ -35,11 +47,8 @@ Your work fits the challenge only partly. The challenge is **litter segmentation
   - versions logged in `p2_baseline_env.json`.
 - Smoke-tested on the laptop (1 epoch, 3% of the data): runs end to end. YOLO26n-seg = **3.09 M parameters, 10.4 GFLOPs at 640**.
 
-**To do**
-1. Kaggle → *Datasets → New dataset* → upload `data/litter_p1_clean_balanced.zip` (Kaggle unzips it).
-2. Import `kaggle/p2_baseline.ipynb` → *Add Input* = that dataset · *Accelerator* = **GPU T4 x2** · *Internet* = **On** → *Run all*.
-3. Download `/kaggle/working/p2_baseline_results.zip` and put it in `results/p2/`.
-4. Report: why YOLO26n (it is the size that runs on the Pi 3B+ with 1 GB of RAM; family 2 is NMS-free, which helps on an embedded board), 640 px (the tile size, and the jury measures at 640), defaults (the rules say "sans modification").
+**Still for the report (P7)**
+- Why YOLO26n (it is the size that runs on the Pi 3B+ with 1 GB of RAM; family 2 is NMS-free, which helps on an embedded board), 640 px (the tile size, and the jury measures at 640), defaults (the rules say "sans modification").
 - Optional, for the +5 bonus: the same notebook with `MODEL=yolo11n-seg.pt` (family 1) gives a second family under the same conditions.
 
 ### ⏳ P3. Foundation-model contribution (30 pts) — SAM 2 labels made, training to run on Kaggle
@@ -52,7 +61,15 @@ Your work fits the challenge only partly. The challenge is **litter segmentation
   - `kaggle/ablation_no_balancing.ipynb`: the ablation row without copy-paste balancing, 1 seed. Input: the P1 dataset.
 
 **To do**
-- Run P3 and the ablation on Kaggle, then the gain (P3 − P2), the ablation table (no balancing → + balancing → + SAM 2), mean ± std and the charts.
+- P3 result (Dec 6): −2.5 pts mask mAP50-95 vs P2 (mAP50 +0.8): the model learned SAM 2's tighter outline style (see results.md).
+- **Plan B (Dec 6, running):** SAM 2 pseudo-label pre-training → 20-epoch fine-tune on the annotator masks.
+  - `kaggle/p3_finetune.ipynb`: starts from the 3 P3 seeds.
+  - `kaggle/p2_finetune_control.ipynb`: the same 20 epochs from the 3 P2 seeds, so the gain from SAM 2 is separated from the gain from the extra epochs.
+  - Both use `warmup_epochs=1, warmup_bias_lr=0.0`; everything else is the default.
+  - `p2_run.py` got `INIT_FROM` and `TRAIN_ARGS`, and a dataset finder that skips the working copies inside attached outputs.
+  - P2 weights for the control are in `data/p2_init_weights.zip` (19 MB).
+  - Smoke-tested on the laptop.
+- Then: the gain (P3 − P2), the ablation table (no balancing → + balancing → + SAM 2), mean ± std and the charts.
 - Final model: the P3 settings at 80 epochs, 1 seed (for P4 and the Pi).
 - Report: place the method against the state of the art (SAM-based label refinement) and explain why it suits drone images (thin and shiny objects on sand, generous hand outlines).
 
@@ -82,12 +99,12 @@ Your work fits the challenge only partly. The challenge is **litter segmentation
 - **Fix the power supply.** The Pi reports `0x50005`, which is under-voltage and throttling. Use a heatsink as well.
 - Your slot is Sunday between 9 h and 12 h.
 
-### P6. AI agents (optional, 10 pts)
-**Already done**
-- Nothing.
+### P6. AI agents (optional, 10 pts) — decided: light version, after P5
+**Decision (Dec 5):** do it last, once P1–P5 are done, as a light version (target about 6/10 points, 1–2 h):
+- one script that collects the P2 / P3 / ablation result zips and the Pi measurements, then automatically builds the ablation table and the accuracy–latency–energy Pareto chart;
+- a diagram of the workflow.
 
-**To do**
-- Only if you have time: an n8n workflow (or a script) that runs the seeds and ablations, logs the parameters and draws the accuracy/latency/energy Pareto curve automatically.
+Skip a full n8n agent that launches the Kaggle runs: worth 4 points but too much work for the time left. The notebooks already log every setting and compute the metrics and the mean ± std automatically.
 
 ### P7. Report and pitch (10 pts)
 **Already done**
