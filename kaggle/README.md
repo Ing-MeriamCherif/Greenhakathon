@@ -86,3 +86,24 @@ Stage 2 of P3: each P3 seed is fine-tuned for 20 epochs on the **original annota
 | `TRAIN_ARGS` | empty | extra Ultralytics train arguments, e.g. `warmup_epochs=1, warmup_bias_lr=0.0` |
 
 The dataset finder skips the working copies (`data_*`) that an attached notebook output contains, so the P1 dataset is always the one used.
+
+## Bonus, multi-architecture comparison: `multiarch_compare.ipynb`
+
+Several of the 8 families, trained **in the same conditions as the P2 baseline**: same P1 dataset, 40 epochs, 640 px, batch 32, patience 20, Ultralytics defaults, seed 0, same evaluation.
+
+| Family | Network | Start weights |
+|---|---|---|
+| 1 | YOLO11n-seg | public COCO-seg `yolo11n-seg.pt` |
+| 2 | YOLO26n-seg | already trained in P2 (seed 0 and 3 seeds), not retrained |
+| 3 | YOLOv12n-seg | `yolo12n-seg.yaml` + public COCO detection `yolo12n.pt` (no -seg checkpoint is published) |
+
+**Inputs and settings:** the P1 dataset only; **GPU T4 x2** (one network per GPU, both at once); **Internet On**; start with **Save Version → Save & Run All**.
+
+The top of cell 2 sets `TAG=multiarch`, `MODELS=yolo11n-seg.pt,yolo12n-seg.yaml+yolo12n.pt`, `SEEDS=0`. Any network can be added to `MODELS` (comma list); `cfg.yaml+weights.pt` builds from a config and loads public weights.
+
+**Output:** `multiarch_results.zip` → unzip into `multiarch/results/`, then:
+```
+python multiarch/compare_arch.py p2/results/p2_baseline_results/p2_baseline_summary.json \
+       multiarch/results/multiarch_results/multiarch_summary.json
+```
+→ `reports/multiarch/comparison.md` (+ `comparison.png`). Add the phone latency of each network with `phone/export_phone.py <best.pt> --only fp32` then `phone/phone_bench.py ... --gpu`; the table picks up `phone/results/<model>_fp32_gpu.json`.

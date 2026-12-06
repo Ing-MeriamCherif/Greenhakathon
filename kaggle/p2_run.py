@@ -19,6 +19,14 @@ ROOT    = Path(os.environ.get("DATA_ROOT", "/kaggle/input"))
 TAG     = os.environ.get("TAG", "p2_baseline")
 INIT_FROM = os.environ.get("INIT_FROM", "")   # fine-tuning: start each seed from <INIT_FROM>/yolo26n-seg_seed<N>/weights/best.pt
 TRAIN_ARGS = os.environ.get("TRAIN_ARGS", "")  # extra Ultralytics train arguments, e.g. "warmup_bias_lr=0.0, warmup_epochs=1"
+# (bonus, multi-architecture) MODELS = comma list of networks trained with the SAME data, settings and seeds, e.g.
+#   "yolo11n-seg.pt,yolo12n-seg.yaml+yolo12n.pt". "cfg.yaml+weights.pt" builds the network from its config and loads the
+#   matching public weights (used when no pretrained -seg checkpoint is published, e.g. YOLO12).
+MODELS  = [m.strip() for m in os.environ.get("MODELS", MODEL).split(",") if m.strip()]
+def stem(spec): return Path(spec.split("+")[0]).stem
+def build(spec):  # python expression that creates the model for one spec
+    cfg, _, w = spec.partition("+")
+    return f"YOLO({cfg!r}).load({w!r})" if w else f"YOLO({cfg!r})"
 
 # --- 1. find the dataset (litter_p1/data.yaml) wherever Kaggle mounted it
 #     (skip working copies saved in an attached notebook output, e.g. data_p3_sam/: their images are dead symlinks
@@ -77,7 +85,7 @@ import ultralytics
 gpus = torch.cuda.device_count()
 env = {"python": platform.python_version(), "torch": torch.__version__, "cuda": torch.version.cuda,
        "ultralytics": ultralytics.__version__, "gpus": [torch.cuda.get_device_name(i) for i in range(gpus)],
-       "model": MODEL, "seeds": SEEDS, "epochs": EPOCHS, "imgsz": IMGSZ, "batch": BATCH, "patience": PATIENCE,
+       "model": MODEL, "models": MODELS, "seeds": SEEDS, "epochs": EPOCHS, "imgsz": IMGSZ, "batch": BATCH, "patience": PATIENCE,
        "fraction": FRACTION, "data": str(DATA), "labels_override": LABELS or None, "no_copy_paste": NO_CP, "init_from": INIT_FROM or None, "train_args": TRAIN_ARGS or None,
        "other_settings": "Ultralytics defaults (no change)" + (f" except {TRAIN_ARGS}" if TRAIN_ARGS else "")}
 json.dump(env, open(WORK / f"{TAG}_env.json", "w"), indent=1); print(json.dumps(env, indent=1))
@@ -100,21 +108,22 @@ if INIT_FROM:
     env["init_weights"] = INIT; json.dump(env, open(WORK / f"{TAG}_env.json", "w"), indent=1)
 
 
-def cmd(seed, dev):
-    name = f"{Path(MODEL).stem}_seed{seed}"
+def cmd(spec, seed, dev):
+    name = f"{stem(spec)}_seed{seed}"
     extra = f", {TRAIN_ARGS}" if TRAIN_ARGS else ""
+    start = f"YOLO({INIT[seed]!r})" if seed in INIT and spec == MODEL else build(spec)
     return name, [sys.executable, "-c", (
         "from ultralytics import YOLO;"
-        f"YOLO({INIT.get(seed, MODEL)!r}).train(data={str(DATA)!r}, epochs={EPOCHS}, imgsz={IMGSZ}, batch={BATCH}, seed={seed},"
+        f"{start}.train(data={str(DATA)!r}, epochs={EPOCHS}, imgsz={IMGSZ}, batch={BATCH}, seed={seed},"
         f" deterministic=True, patience={PATIENCE}, fraction={FRACTION}, device={dev!r}, workers=4,"
         f" project={str(WORK / TAG)!r}, name={name!r}, exist_ok=True, plots=True{extra})")]
 
-queue = list(SEEDS); running = {}; t0 = time.time()
+queue = [(m, s) for m in MODELS for s in SEEDS]; running = {}; t0 = time.time()
 slots = [0] if gpus <= 1 else list(range(gpus))
 while queue or running:
     for dev in slots:
         if dev not in running and queue:
-            seed = queue.pop(0); name, c = cmd(seed, dev if gpus else "cpu")
+            spec, seed = queue.pop(0); name, c = cmd(spec, seed, dev if gpus else "cpu")
             log = open(WORK / f"{TAG}_{name}.log", "w")
             running[dev] = (name, subprocess.Popen(c, stdout=log, stderr=subprocess.STDOUT), log)
             print(f"[{(time.time() - t0) / 60:5.1f} min] started {name} on device {dev}")
@@ -187,6 +196,14 @@ for w in runs:
     info = model.info(imgsz=640, verbose=True)           # returns (layers, params, gradients, GFLOPs) only when verbose
     row["params_M"] = round(info[1] / 1e6, 3); row["GFLOPs_640"] = round(float(info[3]), 2)
     row["model_MB"] = round(os.path.getsize(w) / 2**20, 2)
+    rc = Path(w).parent.parent / "results.csv"          # training cost, for the multi-architecture comparison
+    if rc.exists():
+        import csv
+        ep = [{k.strip(): v for k, v in r.items()} for r in csv.DictReader(open(rc))]
+        if ep and "time" in ep[-1]: row["train_hours"] = round(float(ep[-1]["time"]) / 3600, 3)
+        row["epochs_run"] = len(ep)
+        key = "metrics/mAP50-95(M)"
+        if ep and key in ep[0]: row["best_epoch"] = 1 + max(range(len(ep)), key=lambda i: float(ep[i][key] or 0))
     for split, data, s in [("val", DATA, "val"), ("test", DATA, "test"), ("test_official", off, "test")]:
         m = model.val(data=str(data), split=s, imgsz=640, batch=32, device=dev, plots=True, verbose=False,
                       project=str(WORK / TAG / name), name=f"eval_{split}", exist_ok=True)
@@ -197,22 +214,29 @@ for w in runs:
         row[f"{split}_mIoU"], row[f"{split}_IoU_per_class"] = miou(model, split)
     rows.append(row); print(json.dumps(row, indent=1))
 
-# mean +- std over seeds for every number
-keys = [k for k, v in rows[0].items() if isinstance(v, (int, float))]
-agg = {k: {"mean": round(float(np.mean([r[k] for r in rows])), 4),
-           "std": round(float(np.std([r[k] for r in rows], ddof=1)) if len(rows) > 1 else 0.0, 4)} for k in keys}
-summary = {"tag": TAG, "runs": rows, "mean_std": agg, "n_seeds": len(rows), "conf_for_mIoU": CONF_MIOU,
+# mean +- std over seeds for every number (per network when several are compared)
+keys = [k for k in rows[0] if all(isinstance(r.get(k), (int, float)) for r in rows)]
+def mean_std(rs):
+    return {k: {"mean": round(float(np.mean([r[k] for r in rs])), 4),
+                "std": round(float(np.std([r[k] for r in rs], ddof=1)) if len(rs) > 1 else 0.0, 4)} for k in keys}
+for r in rows: r["model"] = r["run"].rsplit("_seed", 1)[0]
+per_model = {m: mean_std([r for r in rows if r["model"] == m]) for m in dict.fromkeys(r["model"] for r in rows)}
+agg = mean_std(rows) if len(per_model) == 1 else None
+summary = {"tag": TAG, "runs": rows, "mean_std": agg, "per_model": per_model, "n_seeds": len(SEEDS), "conf_for_mIoU": CONF_MIOU,
            "env": json.load(open(WORK / f"{TAG}_env.json")) if (WORK / f"{TAG}_env.json").exists() else None}
 json.dump(summary, open(WORK / f"{TAG}_summary.json", "w"), indent=1)
 with open(WORK / f"{TAG}_summary.csv", "w") as f:
     f.write("run," + ",".join(keys) + "\n")
     for r in rows: f.write(r["run"] + "," + ",".join(str(r[k]) for k in keys) + "\n")
-    f.write("mean," + ",".join(str(agg[k]["mean"]) for k in keys) + "\n")
-    f.write("std," + ",".join(str(agg[k]["std"]) for k in keys) + "\n")
-print("\n=== mean +- std over", len(rows), "seeds ===")
-for k in ["val_mask_mAP50_95", "test_mask_mAP50", "test_mask_mAP50_95", "test_mIoU", "test_official_mask_mAP50_95",
-          "params_M", "GFLOPs_640"]:
-    print(f"{k:30s} {agg[k]['mean']:.4f} +- {agg[k]['std']:.4f}")
+    for m, a in per_model.items():
+        lab = "" if len(per_model) == 1 else f" {m}"
+        f.write(f"mean{lab}," + ",".join(str(a[k]["mean"]) for k in keys) + "\n")
+        f.write(f"std{lab}," + ",".join(str(a[k]["std"]) for k in keys) + "\n")
+for m, a in per_model.items():
+    print(f"\n=== {m}: mean +- std over {len(SEEDS)} seed(s) ===")
+    for k in ["val_mask_mAP50_95", "test_mask_mAP50", "test_mask_mAP50_95", "test_mIoU", "test_official_mask_mAP50_95",
+              "params_M", "GFLOPs_640", "train_hours"]:
+        if k in a: print(f"{k:30s} {a[k]['mean']:.4f} +- {a[k]['std']:.4f}")
 
 # one zip to download: weights, logs, metrics, plots (no images)
 out = WORK / f"{TAG}_results"; shutil.rmtree(out, ignore_errors=True); out.mkdir()
