@@ -17,18 +17,36 @@ FRACTION = float(os.environ.get("FRACTION", 1.0))           # <1 only for a quic
 WORK    = Path(os.environ.get("WORK", "/kaggle/working")); WORK.mkdir(parents=True, exist_ok=True)
 ROOT    = Path(os.environ.get("DATA_ROOT", "/kaggle/input"))
 TAG     = os.environ.get("TAG", "p2_baseline")
+INIT_FROM = os.environ.get("INIT_FROM", "")   # fine-tuning: start each seed from <INIT_FROM>/yolo26n-seg_seed<N>/weights/best.pt
+TRAIN_ARGS = os.environ.get("TRAIN_ARGS", "")  # extra Ultralytics train arguments, e.g. "warmup_bias_lr=0.0, warmup_epochs=1"
 
 # --- 1. find the dataset (litter_p1/data.yaml) wherever Kaggle mounted it
-ymls = [p for p in ROOT.rglob("data.yaml") if (p.parent / "test_official").is_dir()]
+#     (skip working copies saved in an attached notebook output, e.g. data_p3_sam/: their images are dead symlinks
+#      and their train labels may be the SAM 2 ones)
+def _real_dataset(y):
+    if not (y.parent / "test_official").is_dir() or y.parent.name.startswith("data_"): return False
+    first = next((y.parent / "train" / "images").iterdir(), None) if (y.parent / "train" / "images").is_dir() else None
+    return first is not None and first.is_file() and not first.is_symlink()
+ymls = sorted((p for p in ROOT.rglob("data.yaml") if _real_dataset(p)), key=lambda p: len(p.parts))
 assert ymls, f"litter_p1/data.yaml not found under {ROOT}: add the dataset made from litter_p1_clean_balanced.zip"
-DATA = ymls[0].resolve(); D = DATA.parent
+DATA = ymls[0].resolve(); D = DATA.parent; print("dataset:", DATA)
 
 # --- 1b. (P3) LABELS = name of a folder holding refined train/labels (e.g. litter_p3_sam_labels): build a working copy
 #         of the dataset = same images (symlinks) + those train labels; val/test labels stay the official ones
 LABELS = os.environ.get("LABELS", "")
 if LABELS:
-    cand = [p for p in ROOT.rglob(LABELS) if (p / "train" / "labels").is_dir()]
-    assert cand, f"folder {LABELS}/train/labels not found under {ROOT}: add the labels dataset as input"
+    # Kaggle may drop the zip's top folder and rename it after the dataset, so do not rely on names: the labels input
+    # is the only one holding train/labels WITHOUT train/images
+    cand = sorted({p.parent.parent for p in ROOT.rglob("labels")
+                   if p.is_dir() and p.parent.name == "train" and not (p.parent / "images").exists()})
+    if not cand:
+        print("Folders seen under", ROOT, "(7 levels):")
+        for p in sorted(q for k in range(1, 8) for q in ROOT.glob("/".join(["*"] * k)) if q.is_dir()
+                        and q.name not in ("images",))[:80]:
+            print("  ", p)
+    assert cand, (f"no labels-only dataset (train/labels without train/images) under {ROOT}: attach the dataset made "
+                  f"from litter_p3_sam_labels.zip as a second input (Add Input), next to the P1 dataset")
+    if len(cand) > 1: print("several labels datasets found, using the first:", cand)
     NEW = WORK / f"data_{TAG}"; shutil.rmtree(NEW, ignore_errors=True)
     for s in ["train", "val", "test", "test_official"]:
         (NEW / s / "images").mkdir(parents=True); (NEW / s / "labels").mkdir(parents=True)
@@ -60,19 +78,36 @@ gpus = torch.cuda.device_count()
 env = {"python": platform.python_version(), "torch": torch.__version__, "cuda": torch.version.cuda,
        "ultralytics": ultralytics.__version__, "gpus": [torch.cuda.get_device_name(i) for i in range(gpus)],
        "model": MODEL, "seeds": SEEDS, "epochs": EPOCHS, "imgsz": IMGSZ, "batch": BATCH, "patience": PATIENCE,
-       "fraction": FRACTION, "data": str(DATA), "labels_override": LABELS or None, "no_copy_paste": NO_CP, "other_settings": "Ultralytics defaults (no change)"}
+       "fraction": FRACTION, "data": str(DATA), "labels_override": LABELS or None, "no_copy_paste": NO_CP, "init_from": INIT_FROM or None, "train_args": TRAIN_ARGS or None,
+       "other_settings": "Ultralytics defaults (no change)" + (f" except {TRAIN_ARGS}" if TRAIN_ARGS else "")}
 json.dump(env, open(WORK / f"{TAG}_env.json", "w"), indent=1); print(json.dumps(env, indent=1))
 if gpus == 0 and os.environ.get("ALLOW_CPU") != "1":
     raise SystemExit("NO GPU: Session options -> Accelerator -> GPU T4 x2, then run again.")
 
 # --- 3. one training process per seed, as many at once as there are GPUs
+# --- 2b. (fine-tuning) INIT_FROM: the trained weights of each seed, from an attached notebook output or dataset
+INIT = {}
+if INIT_FROM:
+    found = [p for p in ROOT.rglob("best.pt") if INIT_FROM in p.parts or any(INIT_FROM in q for q in p.parts)]
+    for seed in SEEDS:
+        c = sorted((p for p in found if p.parent.parent.name == f"{Path(MODEL).stem}_seed{seed}"), key=lambda p: len(p.parts))
+        if c: INIT[seed] = str(c[0])
+    print("start weights:", json.dumps(INIT, indent=1))
+    if len(INIT) != len(SEEDS):
+        print("best.pt files seen under", ROOT, ":"); [print("  ", p) for p in sorted(ROOT.rglob("best.pt"))[:40]]
+        raise SystemExit(f"INIT_FROM={INIT_FROM}: missing start weights for seeds {sorted(set(SEEDS) - set(INIT))}. "
+                         f"Attach the {INIT_FROM} notebook output (Add Input -> Your Work -> Notebooks) or the weights zip.")
+    env["init_weights"] = INIT; json.dump(env, open(WORK / f"{TAG}_env.json", "w"), indent=1)
+
+
 def cmd(seed, dev):
     name = f"{Path(MODEL).stem}_seed{seed}"
+    extra = f", {TRAIN_ARGS}" if TRAIN_ARGS else ""
     return name, [sys.executable, "-c", (
         "from ultralytics import YOLO;"
-        f"YOLO({MODEL!r}).train(data={str(DATA)!r}, epochs={EPOCHS}, imgsz={IMGSZ}, batch={BATCH}, seed={seed},"
+        f"YOLO({INIT.get(seed, MODEL)!r}).train(data={str(DATA)!r}, epochs={EPOCHS}, imgsz={IMGSZ}, batch={BATCH}, seed={seed},"
         f" deterministic=True, patience={PATIENCE}, fraction={FRACTION}, device={dev!r}, workers=4,"
-        f" project={str(WORK / TAG)!r}, name={name!r}, exist_ok=True, plots=True)")]
+        f" project={str(WORK / TAG)!r}, name={name!r}, exist_ok=True, plots=True{extra})")]
 
 queue = list(SEEDS); running = {}; t0 = time.time()
 slots = [0] if gpus <= 1 else list(range(gpus))

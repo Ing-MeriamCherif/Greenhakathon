@@ -1,0 +1,179 @@
+# Results log — Coastal-FoundationSeg
+
+One section per part (P) or experiment: what was run and what it gave us. Newest numbers are added as they come in.
+Main metric: **mask mAP50-95 on our clean test** (803 tiles that share no source photo with training). The official test (1,440 tiles) leaks into train, so it is shown but not used to decide.
+
+---
+
+## Summary table (clean test, mask mAP)
+
+| Experiment | Seeds | mAP50-95 | mAP50 | Gain vs previous row |
+|---|---|---|---|---|
+| Ablation: no balancing | 1 (seed 0) | 0.537 | 0.688 | — |
+| P2 baseline: + copy-paste balancing | 3 | **0.552 ± 0.007** (seed 0: 0.560) | 0.702 ± 0.012 | **+2.2 pts** (seed 0 vs seed 0) |
+| P3: + SAM 2 refined labels | 3 | 0.526 ± 0.006 | 0.709 ± 0.006 | −2.5 pts mAP50-95 · +0.8 pts mAP50 |
+| P3 final: SAM 2 pre-training → 20-epoch fine-tune on annotator masks | 3 | **0.554 ± 0.012** | **0.710 ± 0.015** | **+0.2 pts** mAP50-95 · +0.8 mAP50 · **+3.0 mIoU** (vs P2) |
+| Control: P2 + same 20 epochs, no SAM 2 | 3 | 0.540 ± 0.009 | 0.691 ± 0.012 | −1.2 pts vs P2 · **P3 final − control = +1.4 mAP50-95, +1.9 mAP50, +3.3 mIoU** |
+
+---
+
+## The story so far (for the report and the pitch)
+
+**Method: SAM 2 pseudo-label pre-training, then fine-tuning on the annotators' masks**
+1. **Leak-free data (P1):**
+   - the official split leaks (1,423/1,440 test tiles share a photo with train);
+   - we split by source photo, with a gap, and a leakage gate checks it;
+   - copy-paste balancing brings the class ratio from 9.5 to 3.0.
+2. **Baseline (P2):** YOLO26n-seg, Ultralytics defaults, 40 epochs, 3 seeds.
+3. **SAM 2 refinement (P3, stage 1):**
+   - SAM 2.1-tiny is prompted with each annotator box;
+   - its mask replaces the annotator polygon only if they agree (IoU ≥ 0.75, one clean piece): 94.8% of the train outlines are replaced;
+   - the model is trained 40 epochs on these masks.
+4. **Fine-tuning (P3, stage 2):** 20 epochs on the original annotator masks, so the outlines match the style the test is labelled in.
+
+**Ablation (clean test, mask mAP50-95, mean of 3 seeds unless noted)**
+
+| Step | mAP50-95 | mIoU | Gain |
+|---|---|---|---|
+| No balancing (1 seed) | 0.537 | 0.643 | — |
+| + copy-paste balancing = **P2 baseline** | 0.552 | 0.591 | +2.2 (seed 0 vs seed 0) |
+| + 20 more epochs, no SAM 2 (control) | 0.540 | 0.588 | −1.2 (overfits) |
+| SAM 2 labels only, 40 epochs | 0.526 | 0.595 | −2.5 (outline-style shift) |
+| **SAM 2 pre-training + 20-epoch fine-tune = P3 final** | **0.554** | **0.621** | **+1.4 vs control** · +0.2 vs P2 |
+
+**Three messages**
+1. **The official split leaks:** it inflates mAP by +17 pts. We report the honest score on a test set that never saw training.
+2. **SAM 2 alone hurts mAP50-95:** its masks are tighter than the annotators', and the test is labelled by annotators. The model learns a different outline style.
+3. **SAM 2 as pre-training is a regulariser.** For the same 20 extra epochs:
+   - without SAM 2, the model overfits: clean test −1.2, leaky official test +0.9;
+   - with SAM 2, it generalises: **+1.4 mAP50-95, +1.9 mAP50, +3.3 mIoU** over the control.
+
+**Honest limits**
+- The gain over the P2 baseline on mask mAP50-95 is +0.2 pts, within the seed noise (std 0.007–0.012). The clear gain is in mIoU (+3.0 pts vs P2).
+- The ablation without balancing has 1 seed.
+- The final seed is chosen on val (seed 0), not on test.
+
+**Final model:** P3 final, seed 0, YOLO26n-seg, 3.09 M parameters (2.7 M fused), 10.4 GFLOPs, 6.3 MB.
+**Board:** an Android phone (same category as the Raspberry Pi in the grid). The Pi 3B+ was the first target; see P5.
+
+---
+
+## P1 — Dataset (Dec 5)
+- **Leakage found:** in the official split, 1,423 of the 1,440 test tiles share a photo or frame with train.
+- **Clean split** (grouped by source photo, with a gap between neighbouring frames): train 5,894 / val 814 / test 803. 588 tiles (7.3%) dropped by the gap.
+- **Leakage gate:** 0 shared sources, 0 neighbours, 0 near-duplicates → **PASS**.
+- **Balancing:** max/min class ratio **9.5 → 3.0**, with 1,192 copy-paste tiles added to train only. Every class has ≥ 2,140 objects.
+- **Label check:** 0 broken polygons, 6 tiny ones, 55 double labels (about 0.2%, kept).
+
+## P2 — Baseline YOLO26n-seg (Dec 5)
+**Setup:** Ultralytics defaults, 40 epochs, 640 px, batch 32, seeds 0/1/2, on Kaggle 2×T4. Model: 3.09 M parameters, 10.4 GFLOPs, 6.3 MB.
+Files: `p2/results/`
+
+| Mask mAP | val | clean test | official test (leaky) |
+|---|---|---|---|
+| mAP50 | 0.748 ± 0.008 | **0.702 ± 0.012** | 0.893 ± 0.002 |
+| mAP50-95 | 0.604 ± 0.005 | **0.552 ± 0.007** | 0.721 ± 0.002 |
+
+- **Test mIoU** at conf 0.25: 0.591 ± 0.011.
+- **Per class** (clean test, mask mAP50-95, range over seeds): Glass 0.83–0.85 · Metal 0.62–0.69 · Plastic 0.64–0.65 · Wood 0.50–0.52 · Fabrics 0.47–0.49 · Cardboard 0.44–0.48 · **Other 0.28–0.29** (the weakest).
+- **What it tells us:**
+  - The official test scores **+17 pts** higher than the clean test, because of the leakage. The clean test is the honest score.
+  - Best val epoch is 35 of 40 and the curve is flattening, so the final model gets 80 epochs.
+  - The 3 seeds agree closely (std 0.007), so a difference above about 1.5 pts is real.
+
+## Ablation — no copy-paste balancing (Dec 5)
+**Setup:** same as P2, seed 0 only, trained on the 5,894 original train tiles (no `cp_` tiles).
+Files: `p3/ablation-results/unzipped/`
+
+| Clean test, mask mAP50-95 | No balancing | With balancing (P2, seed 0) | Gain |
+|---|---|---|---|
+| All classes | 0.537 | **0.560** | **+2.2 pts** |
+| Cardboard | 0.354 | 0.478 | +12.4 pts |
+| Other | 0.247 | 0.290 | +4.3 pts |
+| Fabrics | 0.475 | 0.473 | ≈ 0 |
+| Metal | 0.714 | 0.695 | −1.9 pts |
+
+- **What it tells us:**
+  - The balancing helps, mostly on the rare classes. The +2.2 pts is about 3× the variation between seeds.
+  - Official test: unchanged (0.723 vs 0.720).
+  - **To watch:** mIoU at conf 0.25 is lower with balancing (0.580 vs 0.643), mostly on Metal. Tune the confidence threshold in P4.
+
+## P3 — SAM 2 refined labels
+- **Label refinement** (Dec 5): 18,294 of 19,302 train outlines (94.8%) replaced by the SAM 2 mask, under the agreement gate (IoU ≥ 0.75, one clean piece). On 150 images, the median IoU between SAM 2 and the annotators is 0.90.
+- **Training** (Dec 6, Kaggle, 3 seeds × 40 epochs, same settings as P2; only the train labels change). Files: `p3/results/`
+
+| Mask mAP (mean ± std) | P2 | P3 (SAM 2 labels) | Gain |
+|---|---|---|---|
+| Clean test mAP50-95 | 0.552 ± 0.007 | 0.526 ± 0.006 | **−2.5 pts** |
+| Clean test mAP50 | 0.702 ± 0.012 | 0.709 ± 0.006 | +0.8 pts |
+| Val mAP50-95 | 0.604 ± 0.005 | 0.579 ± 0.012 | −2.4 pts |
+| Val mAP50 | 0.748 ± 0.008 | 0.767 ± 0.014 | **+1.9 pts** |
+| Official test mAP50-95 (leaky) | 0.721 ± 0.002 | 0.665 ± 0.005 | −5.6 pts |
+| Clean test mIoU (conf 0.25) | 0.591 ± 0.011 | 0.595 ± 0.020 | +0.4 pts |
+
+- Per class, clean test mAP50-95: every class drops slightly (Cardboard/Fabrics −0.8, the others about −3). mIoU on Metal +10 pts.
+- **What it tells us:**
+  - The model **finds the objects as well or better** (mAP50 and mIoU are equal or up).
+  - Its outlines follow SAM 2's style, which is tighter than the annotators' outlines, so the strict IoU thresholds (0.75–0.95) of mAP50-95 penalise them against annotator-drawn test masks.
+  - The drop is largest on the official test (−5.6 pts), whose masks are the annotators' exact style.
+  - So replacing the labels everywhere is a **label-style shift**, not a gain. That is a real, explainable result for the report.
+
+### P3 final — SAM 2 pre-training, then fine-tuning on the annotator masks (Dec 6)
+**Setup:** each P3 seed is fine-tuned for 20 epochs on the original annotator masks (mosaic off for the last 10; `warmup_epochs=1, warmup_bias_lr=0.0`, otherwise defaults). Files: `p3/results_ft/`
+
+| Mean of 3 seeds | P2 | P3 (SAM 2 only) | **P3 final** | P3 final − P2 |
+|---|---|---|---|---|
+| Clean test mask mAP50-95 | 0.552 ± 0.007 | 0.526 | **0.554 ± 0.012** | +0.2 (within noise) |
+| Clean test mask mAP50 | 0.702 ± 0.012 | 0.709 | **0.710 ± 0.015** | +0.8 |
+| Clean test mIoU (conf 0.25) | 0.591 ± 0.011 | 0.595 | **0.621 ± 0.011** | **+3.0** |
+| Val mask mAP50-95 | 0.604 ± 0.005 | 0.579 | 0.604 ± 0.004 | 0.0 |
+| Official test mask mAP50-95 | 0.721 ± 0.002 | 0.665 | 0.722 ± 0.004 | +0.1 |
+
+- Per seed (clean test mAP50-95): 0.546 / 0.548 / **0.568**. Seed 2 is the best run of the whole project, but the final model is chosen on **val** (no peeking at the test).
+- **What it tells us:**
+  - The fine-tuning recovers the annotators' outline style: −2.5 → +0.2 pts.
+  - It keeps SAM 2's gain in recognition (mAP50 +0.8) and in pixel overlap (**mIoU +3.0 pts, about 3 std**).
+  - On mAP50-95, the gain over P2 is within the noise.
+
+### Control — P2 + the same 20 epochs, without SAM 2 (Dec 6)
+Files: `p2/results_ft_control/`
+
+| Mean of 3 seeds | P2 | Control (P2 + 20 ep) | P3 final (SAM 2 + 20 ep) | **SAM 2 effect** (P3 final − control) |
+|---|---|---|---|---|
+| Clean test mask mAP50-95 | 0.552 | 0.540 ± 0.009 | **0.554 ± 0.012** | **+1.4** |
+| Clean test mask mAP50 | 0.702 | 0.691 ± 0.012 | **0.710 ± 0.015** | **+1.9** |
+| Clean test mIoU | 0.591 | 0.588 ± 0.017 | **0.621 ± 0.011** | **+3.3** |
+| Val mask mAP50-95 | 0.604 | 0.603 | 0.604 | 0.0 |
+| Official test (leaky) mAP50-95 | 0.721 | **0.730** | 0.722 | −0.8 |
+
+- **What it tells us:**
+  - The 20 extra epochs **without SAM 2 make the model worse on unseen images** (−1.2 on the clean test) and **better on the leaky official test** (+0.9). That is overfitting: the model memorises the training photos, and the official test shares those photos.
+  - **With SAM 2 first, the same 20 epochs do not overfit:** +1.4 mAP50-95 and +3.3 mIoU over the control. SAM 2's masks act as a regulariser and transfer to unseen images.
+  - **So the gain from SAM 2, at equal training budget, is +1.4 pts mAP50-95 (+1.9 mAP50, +3.3 mIoU).**
+  - Per class (clean test mAP50-95, P3 final vs control): Metal +4.2, Glass +1.8, Fabrics +1.7, Wood +1.6, Other +1.1; Cardboard and Plastic about equal.
+- **Final model:** P3 final. The seed is chosen on **val**, so seed 0 (val 0.6085; clean test 0.546, mIoU 0.609). Seed 2 has the best test score (0.568), but picking it would mean choosing on the test.
+
+## P5 — On the Raspberry Pi 3B+ (first measurement, Dec 5)
+**Setup:** a **1-epoch test model**, not the final one, so the speed and memory numbers are valid but the accuracy is not. 640 px, full pipeline including masks, 15 runs.
+**Caveat:** the Pi was under-voltage (`throttled=0x50005`), so the **CPU was held at 600 MHz instead of 1,400 MHz**.
+
+| Format | Images/s | Latency median / 95th pct | Peak RAM | Size |
+|---|---|---|---|---|
+| NCNN FP16 | **0.50** | **1.98 / 2.15 s** | 248 MB | 5.3 MB |
+| NCNN FP32 | 0.50 | 2.01 / 2.12 s | 248 MB | 10.5 MB |
+| ONNX INT8 | 0.45 | 2.19 / 2.51 s | 269 MB | 3.3 MB |
+| ONNX FP32 | 0.35 | 2.84 / 3.04 s | 251 MB | 10.6 MB |
+
+- **Matches Ultralytics** (laptop, 20 images):
+  - NCNN FP32: 21/21 detections matched, mask IoU 0.991;
+  - NCNN FP16: 20/21 matched, mask IoU 0.988;
+  - ONNX INT8: only 11/21 matched, mask IoU 0.944.
+- **What it tells us:**
+  - NCNN FP16 is the best format: the fastest and half the size.
+  - INT8 is not worth it on this CPU: it isn't faster and it is less accurate.
+  - RAM is fine (about 250 MB of 905 MB).
+  - With a proper 5.1 V / 2.5 A supply, expect **about 0.85–1 s per image**.
+- **USB webcam:**
+  - it works on the power bank: 1 of 5 starts succeed, the rest fail because of the weak power;
+  - camera → model → masks in 1.9 s;
+  - live view through `p5/cam_stream.py` (port 8000).

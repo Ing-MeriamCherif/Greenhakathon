@@ -64,3 +64,25 @@ Same cell 2 and settings as P2, with `NO_CP=1`, `TAG=abl_no_balancing` and 1 see
 - Train uses the 5,894 original images: the 1,192 copy-paste images (`cp_*`) are left out through a train list; val and test are unchanged.
 - Output check: `ablation without balancing: 5894 train images (no copy-paste)`.
 - With one seed on 4 CPU cores, expect about 4–5 min per epoch.
+
+## P3 final: `p3_finetune.ipynb` and its control `p2_finetune_control.ipynb`
+
+Stage 2 of P3: each P3 seed is fine-tuned for 20 epochs on the **original annotator masks**. The control gives the P2 seeds the same 20 epochs without SAM 2, so the gain due to SAM 2 is separated from the gain due to the extra epochs.
+
+| Notebook | Settings at the top of cell 2 | Inputs |
+|---|---|---|
+| `p3_finetune.ipynb` | `TAG=p3_sam_ft`, `INIT_FROM=p3_sam`, `EPOCHS=20` | P1 dataset + **the P3 notebook's output** (Add Input → Your Work → Notebooks) |
+| `p2_finetune_control.ipynb` | `TAG=p2_ft_control`, `INIT_FROM=p2_baseline`, `EPOCHS=20` | P1 dataset + the P2 notebook's output, or a dataset made from `data/p2_init_weights.zip` |
+
+- Both use `TRAIN_ARGS="warmup_epochs=1, warmup_bias_lr=0.0"`; everything else is the Ultralytics default (mosaic off for the last 10 epochs).
+- Check at the start: `start weights:` lists one `best.pt` per seed. If one is missing, the notebook stops and lists every `best.pt` it can see.
+- Timing (Dec 6): about 2 h each on 2 × T4, both run at the same time.
+
+**New environment variables**
+
+| Variable | Default | Use |
+|---|---|---|
+| `INIT_FROM` | empty | start each seed from `<INIT_FROM>/yolo26n-seg_seed<N>/weights/best.pt` found under `/kaggle/input` |
+| `TRAIN_ARGS` | empty | extra Ultralytics train arguments, e.g. `warmup_epochs=1, warmup_bias_lr=0.0` |
+
+The dataset finder skips the working copies (`data_*`) that an attached notebook output contains, so the P1 dataset is always the one used.

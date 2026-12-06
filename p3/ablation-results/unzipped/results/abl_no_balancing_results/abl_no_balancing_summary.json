@@ -1,0 +1,165 @@
+{
+ "tag": "abl_no_balancing",
+ "runs": [
+  {
+   "run": "yolo26n-seg_seed0",
+   "params_M": 3.086,
+   "GFLOPs_640": 10.43,
+   "model_MB": 6.31,
+   "val_mask_mAP50": 0.7398,
+   "val_mask_mAP50_95": 0.5869,
+   "val_box_mAP50": 0.7409,
+   "val_box_mAP50_95": 0.6206,
+   "val_mask_mAP50_95_per_class": {
+    "Cardboard": 0.639,
+    "Fabrics": 0.3106,
+    "Glass": 0.7683,
+    "Metal": 0.7588,
+    "Other": 0.303,
+    "Plastic": 0.7483,
+    "Wood": 0.5805
+   },
+   "test_mask_mAP50": 0.6882,
+   "test_mask_mAP50_95": 0.5371,
+   "test_box_mAP50": 0.6831,
+   "test_box_mAP50_95": 0.5648,
+   "test_mask_mAP50_95_per_class": {
+    "Cardboard": 0.3539,
+    "Fabrics": 0.4746,
+    "Glass": 0.8061,
+    "Metal": 0.7137,
+    "Other": 0.2471,
+    "Plastic": 0.6703,
+    "Wood": 0.4941
+   },
+   "test_official_mask_mAP50": 0.8932,
+   "test_official_mask_mAP50_95": 0.7225,
+   "test_official_box_mAP50": 0.8919,
+   "test_official_box_mAP50_95": 0.7773,
+   "test_official_mask_mAP50_95_per_class": {
+    "Cardboard": 0.7124,
+    "Fabrics": 0.638,
+    "Glass": 0.8578,
+    "Metal": 0.8448,
+    "Other": 0.5401,
+    "Plastic": 0.7858,
+    "Wood": 0.6784
+   },
+   "test_mIoU": 0.6429408971864129,
+   "test_IoU_per_class": {
+    "Cardboard": 0.404,
+    "Fabrics": 0.5713,
+    "Glass": 0.8833,
+    "Metal": 0.7091,
+    "Other": 0.3823,
+    "Plastic": 0.759,
+    "Wood": 0.7916
+   },
+   "test_official_mIoU": 0.7714636557664865,
+   "test_official_IoU_per_class": {
+    "Cardboard": 0.6702,
+    "Fabrics": 0.7088,
+    "Glass": 0.896,
+    "Metal": 0.8593,
+    "Other": 0.5784,
+    "Plastic": 0.8545,
+    "Wood": 0.833
+   }
+  }
+ ],
+ "mean_std": {
+  "params_M": {
+   "mean": 3.086,
+   "std": 0.0
+  },
+  "GFLOPs_640": {
+   "mean": 10.43,
+   "std": 0.0
+  },
+  "model_MB": {
+   "mean": 6.31,
+   "std": 0.0
+  },
+  "val_mask_mAP50": {
+   "mean": 0.7398,
+   "std": 0.0
+  },
+  "val_mask_mAP50_95": {
+   "mean": 0.5869,
+   "std": 0.0
+  },
+  "val_box_mAP50": {
+   "mean": 0.7409,
+   "std": 0.0
+  },
+  "val_box_mAP50_95": {
+   "mean": 0.6206,
+   "std": 0.0
+  },
+  "test_mask_mAP50": {
+   "mean": 0.6882,
+   "std": 0.0
+  },
+  "test_mask_mAP50_95": {
+   "mean": 0.5371,
+   "std": 0.0
+  },
+  "test_box_mAP50": {
+   "mean": 0.6831,
+   "std": 0.0
+  },
+  "test_box_mAP50_95": {
+   "mean": 0.5648,
+   "std": 0.0
+  },
+  "test_official_mask_mAP50": {
+   "mean": 0.8932,
+   "std": 0.0
+  },
+  "test_official_mask_mAP50_95": {
+   "mean": 0.7225,
+   "std": 0.0
+  },
+  "test_official_box_mAP50": {
+   "mean": 0.8919,
+   "std": 0.0
+  },
+  "test_official_box_mAP50_95": {
+   "mean": 0.7773,
+   "std": 0.0
+  },
+  "test_mIoU": {
+   "mean": 0.6429,
+   "std": 0.0
+  },
+  "test_official_mIoU": {
+   "mean": 0.7715,
+   "std": 0.0
+  }
+ },
+ "n_seeds": 1,
+ "conf_for_mIoU": 0.25,
+ "env": {
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "cuda": "13.0",
+  "ultralytics": "8.4.227",
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "model": "yolo26n-seg.pt",
+  "seeds": [
+   0
+  ],
+  "epochs": 40,
+  "imgsz": 640,
+  "batch": 32,
+  "patience": 20,
+  "fraction": 1.0,
+  "data": "/kaggle/working/data_nocp_abl_no_balancing.yaml",
+  "labels_override": null,
+  "no_copy_paste": true,
+  "other_settings": "Ultralytics defaults (no change)"
+ }
+}

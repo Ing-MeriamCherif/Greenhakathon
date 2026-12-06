@@ -83,3 +83,14 @@ data/p1_cache/
 
 # ---- P3: SAM 2 refined train labels (7,086 files, rebuild with p3/sam_refine.py; Kaggle input = the zip) ----
 data/litter_p3_sam_labels/train/
+
+# ---- Kaggle result folders: only summaries, curves and logs are committed (git add -f), not batch images ----
+p2/results/
+p2/results_ft_control/
+p3/ablation-results/
+p3/results/
+p3/results_ft/
+
+# ---- Local exports and deploy builds (rebuild with p5/export.py) ----
+data/p5_standin/
+data/deploy/

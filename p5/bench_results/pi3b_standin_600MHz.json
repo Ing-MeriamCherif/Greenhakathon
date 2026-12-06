@@ -1,0 +1,16 @@
+{
+ "note": "Transcribed from the bench_pi.py output printed on the Pi (Dec 5, 2026). 1-epoch stand-in model, not the final one: speed and memory are valid, accuracy is not. The Pi was under-voltage (throttled=0x50005), CPU held at 600 MHz instead of 1,400 MHz. 15 runs, 2 warm-up, 4 threads, 640x640, full pipeline including masks.",
+ "board": "Raspberry Pi 3 Model B Plus Rev 1.3, 1 GB RAM (905 MB visible), aarch64",
+ "results": [
+  {"model": "ncnn_fp16", "fps": 0.502, "latency_ms_total_p50": 1978.3, "latency_ms_total_p95": 2148.3, "latency_ms_inference_p50": 1921.5, "ram_peak_rss_MB": 247.8, "model_size_MB": 5.3, "temperature_C_max": 56.92, "arm_clock_MHz": [600], "throttled_after": "0x50005"},
+  {"model": "ncnn_fp32", "fps": 0.499, "latency_ms_total_p50": 2014.7, "latency_ms_total_p95": 2122.6, "latency_ms_inference_p50": 1948.1, "ram_peak_rss_MB": 247.9, "model_size_MB": 10.45, "temperature_C_max": 55.844, "arm_clock_MHz": [600], "throttled_after": "0x50005"},
+  {"model": "model_int8.onnx", "fps": 0.45, "latency_ms_total_p50": 2194.9, "latency_ms_total_p95": 2510.0, "latency_ms_inference_p50": 2125.4, "ram_peak_rss_MB": 268.5, "model_size_MB": 3.3, "temperature_C_max": 58.534, "arm_clock_MHz": [600], "throttled_after": "0x50005"},
+  {"model": "model.onnx", "fps": 0.352, "latency_ms_total_p50": 2839.1, "latency_ms_total_p95": 3041.6, "latency_ms_inference_p50": 2776.6, "ram_peak_rss_MB": 251.0, "model_size_MB": 10.62, "temperature_C_max": 58.534, "arm_clock_MHz": [600], "throttled_after": "0x50005"}
+ ],
+ "laptop_check_vs_ultralytics_20_images": {
+  "ncnn_fp32": "21/21 detections matched, mask IoU mean 0.991",
+  "ncnn_fp16": "20/21 matched, mask IoU mean 0.988",
+  "model.onnx": "21/21 matched, mask IoU mean 0.991",
+  "model_int8.onnx": "11/21 matched, mask IoU mean 0.944"
+ }
+}
