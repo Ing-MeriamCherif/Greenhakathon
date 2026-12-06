@@ -17,6 +17,47 @@ Main metric: **mask mAP50-95 on our clean test** (803 tiles that share no source
 
 ---
 
+## The story so far (for the report and the pitch)
+
+**Method: SAM 2 pseudo-label pre-training, then fine-tuning on the annotators' masks**
+1. **Leak-free data (P1):**
+   - the official split leaks (1,423/1,440 test tiles share a photo with train);
+   - we split by source photo, with a gap, and a leakage gate checks it;
+   - copy-paste balancing brings the class ratio from 9.5 to 3.0.
+2. **Baseline (P2):** YOLO26n-seg, Ultralytics defaults, 40 epochs, 3 seeds.
+3. **SAM 2 refinement (P3, stage 1):**
+   - SAM 2.1-tiny is prompted with each annotator box;
+   - its mask replaces the annotator polygon only if they agree (IoU ≥ 0.75, one clean piece): 94.8% of the train outlines are replaced;
+   - the model is trained 40 epochs on these masks.
+4. **Fine-tuning (P3, stage 2):** 20 epochs on the original annotator masks, so the outlines match the style the test is labelled in.
+
+**Ablation (clean test, mask mAP50-95, mean of 3 seeds unless noted)**
+
+| Step | mAP50-95 | mIoU | Gain |
+|---|---|---|---|
+| No balancing (1 seed) | 0.537 | 0.643 | — |
+| + copy-paste balancing = **P2 baseline** | 0.552 | 0.591 | +2.2 (seed 0 vs seed 0) |
+| + 20 more epochs, no SAM 2 (control) | 0.540 | 0.588 | −1.2 (overfits) |
+| SAM 2 labels only, 40 epochs | 0.526 | 0.595 | −2.5 (outline-style shift) |
+| **SAM 2 pre-training + 20-epoch fine-tune = P3 final** | **0.554** | **0.621** | **+1.4 vs control** · +0.2 vs P2 |
+
+**Three messages**
+1. **The official split leaks:** it inflates mAP by +17 pts. We report the honest score on a test set that never saw training.
+2. **SAM 2 alone hurts mAP50-95:** its masks are tighter than the annotators', and the test is labelled by annotators. The model learns a different outline style.
+3. **SAM 2 as pre-training is a regulariser.** For the same 20 extra epochs:
+   - without SAM 2, the model overfits: clean test −1.2, leaky official test +0.9;
+   - with SAM 2, it generalises: **+1.4 mAP50-95, +1.9 mAP50, +3.3 mIoU** over the control.
+
+**Honest limits**
+- The gain over the P2 baseline on mask mAP50-95 is +0.2 pts, within the seed noise (std 0.007–0.012). The clear gain is in mIoU (+3.0 pts vs P2).
+- The ablation without balancing has 1 seed.
+- The final seed is chosen on val (seed 0), not on test.
+
+**Final model:** P3 final, seed 0, YOLO26n-seg, 3.09 M parameters (2.7 M fused), 10.4 GFLOPs, 6.3 MB.
+**Board:** an Android phone (same category as the Raspberry Pi in the grid). The Pi 3B+ was the first target; see P5.
+
+---
+
 ## P1 — Dataset (Dec 5)
 - **Leakage found:** in the official split, 1,423 of the 1,440 test tiles share a photo or frame with train.
 - **Clean split** (grouped by source photo, with a gap between neighbouring frames): train 5,894 / val 814 / test 803. 588 tiles (7.3%) dropped by the gap.
