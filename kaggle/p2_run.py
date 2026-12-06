@@ -19,16 +19,32 @@ ROOT    = Path(os.environ.get("DATA_ROOT", "/kaggle/input"))
 TAG     = os.environ.get("TAG", "p2_baseline")
 
 # --- 1. find the dataset (litter_p1/data.yaml) wherever Kaggle mounted it
-ymls = [p for p in ROOT.rglob("data.yaml") if (p.parent / "test_official").is_dir()]
+#     (skip working copies saved in an attached notebook output, e.g. data_p3_sam/: their images are dead symlinks
+#      and their train labels may be the SAM 2 ones)
+def _real_dataset(y):
+    if not (y.parent / "test_official").is_dir() or y.parent.name.startswith("data_"): return False
+    first = next((y.parent / "train" / "images").iterdir(), None) if (y.parent / "train" / "images").is_dir() else None
+    return first is not None and first.is_file() and not first.is_symlink()
+ymls = sorted((p for p in ROOT.rglob("data.yaml") if _real_dataset(p)), key=lambda p: len(p.parts))
 assert ymls, f"litter_p1/data.yaml not found under {ROOT}: add the dataset made from litter_p1_clean_balanced.zip"
-DATA = ymls[0].resolve(); D = DATA.parent
+DATA = ymls[0].resolve(); D = DATA.parent; print("dataset:", DATA)
 
 # --- 1b. (P3) LABELS = name of a folder holding refined train/labels (e.g. litter_p3_sam_labels): build a working copy
 #         of the dataset = same images (symlinks) + those train labels; val/test labels stay the official ones
 LABELS = os.environ.get("LABELS", "")
 if LABELS:
-    cand = [p for p in ROOT.rglob(LABELS) if (p / "train" / "labels").is_dir()]
-    assert cand, f"folder {LABELS}/train/labels not found under {ROOT}: add the labels dataset as input"
+    # Kaggle may drop the zip's top folder and rename it after the dataset, so do not rely on names: the labels input
+    # is the only one holding train/labels WITHOUT train/images
+    cand = sorted({p.parent.parent for p in ROOT.rglob("labels")
+                   if p.is_dir() and p.parent.name == "train" and not (p.parent / "images").exists()})
+    if not cand:
+        print("Folders seen under", ROOT, "(7 levels):")
+        for p in sorted(q for k in range(1, 8) for q in ROOT.glob("/".join(["*"] * k)) if q.is_dir()
+                        and q.name not in ("images",))[:80]:
+            print("  ", p)
+    assert cand, (f"no labels-only dataset (train/labels without train/images) under {ROOT}: attach the dataset made "
+                  f"from litter_p3_sam_labels.zip as a second input (Add Input), next to the P1 dataset")
+    if len(cand) > 1: print("several labels datasets found, using the first:", cand)
     NEW = WORK / f"data_{TAG}"; shutil.rmtree(NEW, ignore_errors=True)
     for s in ["train", "val", "test", "test_official"]:
         (NEW / s / "images").mkdir(parents=True); (NEW / s / "labels").mkdir(parents=True)
