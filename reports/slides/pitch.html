@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CoastEye — Greenathon 1.0 pitch</title>
+<style>
+  /* CoastEye theme: same tokens and components as template.html */
+  @font-face { font-family: "Geist"; src: url(assets/geist.woff2) format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Geist Mono"; src: url(assets/geist-mono.woff2) format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Instrument Serif"; src: url(assets/instrument-serif.woff2) format("woff2"); font-style: normal; }
+  @font-face { font-family: "Instrument Serif"; src: url(assets/instrument-serif-italic.woff2) format("woff2"); font-style: italic; }
+  :root {
+    --abyss: #021015; --deep: #06222b; --trench: #0a3440; --lagoon: #127a7a; --shallow: #4fd1c5;
+    --foam: #e9f2ee; --mist: #9fb8b6; --sand: #e9d6a6; --leaf: #3fd08a; --machine: #4c86ff; --human: #ff8a1e;
+    --hair: rgba(159, 184, 182, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #000; }
+  html, body { overflow: hidden; }
+  body { width: 1280px; height: 720px; background: var(--abyss); color: var(--foam); transform-origin: 0 0;
+    font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .slide { display: none; width: 1280px; height: 720px; position: relative; overflow: hidden;
+    background: radial-gradient(120% 90% at 85% 0%, rgba(18,122,122,.22), transparent 55%),
+                radial-gradient(90% 70% at 0% 100%, rgba(10,52,64,.55), transparent 60%), var(--abyss); }
+  .slide:target, body:not(:has(.slide:target)) #s1 { display: block; }
+  .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>"); }
+
+  .serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+  .mono { font-family: "Geist Mono", ui-monospace, monospace; }
+  .hud { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mist); }
+  .glass { background: linear-gradient(160deg, rgba(10,52,64,.55), rgba(2,16,21,.55)); border: 1px solid var(--hair); border-radius: 18px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+
+  .top { position: absolute; top: 0; left: 0; right: 0; height: 76px; display: flex; align-items: center; padding: 0 40px; z-index: 5; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; }
+  .brand img { width: 30px; height: 30px; border-radius: 7px; }
+  .brand .name { font-size: 19px; line-height: 1; letter-spacing: -.01em; }
+  .brand .name i { font-family: "Instrument Serif", Georgia, serif; font-size: 23px; }
+  .brand .name b { font-weight: 600; }
+  .top .mid { position: absolute; left: 50%; transform: translateX(-50%); }
+  .top .pill { margin-left: auto; background: var(--foam); color: var(--abyss); font-size: 14px; font-weight: 500; padding: 10px 18px; border-radius: 999px; }
+  .foot { position: absolute; left: 40px; right: 40px; bottom: 22px; display: flex; justify-content: space-between; z-index: 5; }
+
+  /* content slides */
+  .body { position: absolute; top: 96px; left: 40px; right: 40px; }
+  .kicker { color: var(--shallow); }
+  .body h2 { font-size: 54px; line-height: 1; letter-spacing: -.015em; margin-top: 10px; }
+  .body h2 em { color: var(--leaf); }
+  .body h2 em.s { color: var(--sand); }
+  .lead { font-size: 17px; color: rgba(233,242,238,.72); margin-top: 10px; line-height: 1.45; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 24px; }
+  .stat { padding: 18px 20px 16px; }
+  .stat .v { font-family: "Instrument Serif", Georgia, serif; font-size: 46px; line-height: 1; margin-top: 10px; }
+  .stat .v small { font-size: 19px; color: var(--mist); }
+  .stat .n { font-size: 13px; color: var(--mist); margin-top: 8px; line-height: 1.4; }
+  .row { display: grid; gap: 14px; margin-top: 14px; }
+  .panel { padding: 22px 24px; }
+  .take { font-family: "Instrument Serif", Georgia, serif; font-size: 30px; line-height: 1.15; margin-top: 12px; }
+  .take em { color: var(--sand); }
+  p.small, .small { font-size: 13.5px; color: var(--mist); line-height: 1.5; }
+  ul.pts { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  ul.pts li { font-size: 15.5px; line-height: 1.45; color: rgba(233,242,238,.88); padding-left: 18px; position: relative; }
+  ul.pts li::before { content: ""; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--shallow); }
+  ul.pts li b { color: var(--foam); font-weight: 600; }
+  ul.pts.warn li::before { background: var(--human); }
+  ul.pts.ok li::before { background: var(--leaf); }
+
+  /* horizontal bars */
+  .bars { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+  .bar { display: grid; grid-template-columns: 170px 1fr 64px; align-items: center; gap: 14px; font-size: 15px; color: rgba(233,242,238,.85); }
+  .track { height: 12px; background: rgba(159,184,182,.12); border-radius: 999px; overflow: hidden; position: relative; }
+  .fill { height: 100%; border-radius: 999px; }
+  .val { font-family: "Geist Mono", monospace; font-size: 15px; text-align: right; }
+  .grad { background: linear-gradient(90deg, var(--shallow), var(--leaf)); }
+
+  /* tables */
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .tbl th { font-family: "Geist Mono", monospace; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--mist); font-weight: 400; text-align: left; padding: 0 10px 10px; border-bottom: 1px solid var(--hair); }
+  .tbl td { padding: 9px 10px; border-bottom: 1px solid var(--hair); color: rgba(233,242,238,.88); vertical-align: middle; }
+  .tbl td.num, .tbl th.num { text-align: right; font-family: "Geist Mono", monospace; }
+  .tbl tr.hi td { background: rgba(63,208,138,.08); color: var(--foam); }
+  .tbl tr.hi td:first-child { box-shadow: inset 3px 0 0 var(--leaf); }
+  .tbl tr:last-child td { border-bottom: 0; }
+
+  /* values still to measure (jury slot) */
+  .todo { color: var(--sand); border: 1px dashed rgba(233,214,166,.55); border-radius: 6px; padding: 1px 7px; font-family: "Geist Mono", monospace; font-size: .85em; white-space: nowrap; }
+
+  .tag { font-family: "Geist Mono", monospace; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--hair); color: var(--foam); background: rgba(10,52,64,.5); white-space: nowrap; }
+  .tag.g { border-color: rgba(63,208,138,.5); color: var(--leaf); }
+  .tag.o { border-color: rgba(255,138,30,.5); color: var(--human); }
+  .tag.s { border-color: rgba(233,214,166,.5); color: var(--sand); }
+
+  /* notes (press N) */
+  aside.notes { display: none; }
+  body.show-notes .slide:target aside.notes, body.show-notes:not(:has(.slide:target)) #s1 aside.notes {
+    display: block; position: absolute; left: 40px; right: 40px; bottom: 50px; z-index: 20; padding: 14px 18px; font-size: 15px; line-height: 1.5;
+    background: rgba(2,16,21,.96); border: 1px solid var(--sand); border-radius: 12px; color: var(--foam); }
+
+  /* ---------- slide 1: title ---------- */
+  #s1 .tile { position: absolute; right: 0; top: 0; width: 760px; height: 720px; object-fit: cover; object-position: 60% 50%; }
+  #s1 .fade { position: absolute; right: 0; top: 0; width: 762px; height: 720px;
+    background: linear-gradient(90deg, var(--abyss) 0%, rgba(2,16,21,.92) 14%, rgba(2,16,21,.55) 36%, rgba(2,16,21,.08) 70%, rgba(2,16,21,.25) 100%),
+                linear-gradient(0deg, rgba(2,16,21,.95) 0%, transparent 26%), linear-gradient(180deg, rgba(2,16,21,.7) 0%, transparent 18%); }
+  #s1 .scan { position: absolute; right: 0; top: 0; width: 760px; height: 720px; opacity: .5;
+    background-image: repeating-linear-gradient(to bottom, rgba(233,242,238,.05) 0 1px, transparent 1px 3px); }
+  .corner { position: absolute; width: 22px; height: 22px; border-color: rgba(233,242,238,.6); border-style: solid; }
+  #s1 .hero { position: absolute; left: 64px; top: 150px; width: 700px; z-index: 4; }
+  #s1 h1 { font-size: 104px; line-height: .92; letter-spacing: -.02em; margin-top: 22px; }
+  #s1 h1 em { color: var(--sand); }
+  #s1 .sub { font-size: 21px; line-height: 1.45; color: rgba(233,242,238,.78); margin-top: 28px; max-width: 560px; }
+  .chips { display: flex; gap: 10px; margin-top: 34px; flex-wrap: wrap; }
+  .chip { font-family: "Geist Mono", monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    padding: 8px 12px; border-radius: 999px; border: 1px solid var(--hair); color: var(--foam); background: rgba(10,52,64,.45); }
+  .readout { position: absolute; right: 40px; top: 96px; text-align: right; z-index: 4; padding: 14px 18px; border-radius: 14px;
+    background: rgba(2,16,21,.62); border: 1px solid var(--hair); backdrop-filter: blur(10px); }
+  .readout .big { font-family: "Geist Mono", monospace; font-size: 28px; color: var(--foam); margin-top: 6px; }
+
+  /* pipeline */
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 26px; margin-top: 26px; position: relative; }
+  .step { padding: 18px 18px 16px; position: relative; min-height: 236px; }
+  .step:not(:last-child)::after { content: "→"; position: absolute; right: -22px; top: 50%; transform: translateY(-50%); color: var(--shallow); font-size: 20px; }
+  .step .no { font-family: "Geist Mono", monospace; font-size: 11px; color: var(--shallow); letter-spacing: .12em; }
+  .step h3 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 27px; line-height: 1.05; margin-top: 8px; }
+  .step p { font-size: 13.5px; color: rgba(233,242,238,.75); line-height: 1.45; margin-top: 10px; }
+  .step .k { font-family: "Geist Mono", monospace; font-size: 13px; color: var(--leaf); margin-top: 12px; }
+
+  /* BMC */
+  .bmc { display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: 1fr 1fr .78fr; gap: 10px; margin-top: 18px; height: 520px; }
+  .bmc .c { padding: 13px 15px; overflow: hidden; }
+  .bmc .c .hud { color: var(--shallow); margin-bottom: 7px; font-size: 10.5px; }
+  .bmc .c ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .bmc .c li { font-size: 13px; line-height: 1.35; color: rgba(233,242,238,.86); padding-left: 11px; position: relative; }
+  .bmc .c li::before { content: "·"; position: absolute; left: 0; color: var(--mist); }
+  .bmc .vp { background: linear-gradient(160deg, rgba(18,122,122,.42), rgba(2,16,21,.6)); border-color: rgba(79,209,197,.35); }
+  .bmc .vp .big { font-family: "Instrument Serif", Georgia, serif; font-size: 23px; line-height: 1.12; margin-bottom: 10px; }
+  .bmc .vp .big em { color: var(--sand); }
+</style>
+</head>
+<body>
+
+<!-- ================= 1 · Title ================= -->
+<section class="slide grain" id="s1">
+  <img class="tile" src="assets/hero_tile_masks.jpg" alt="">
+  <div class="scan"></div>
+  <div class="fade"></div>
+  <div class="corner" style="left:680px;top:96px;border-width:1px 0 0 1px"></div>
+  <div class="corner" style="right:40px;bottom:80px;border-width:0 1px 1px 0"></div>
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">Greenathon 1.0 · Coastal-FoundationSeg</span>
+  </div>
+  <div class="readout"><div class="hud">Test tile · unseen</div><div class="big">640 × 640</div><div class="hud" style="margin-top:6px">7 litter classes</div></div>
+  <div class="hero">
+    <div class="hud kicker">Challenge 1 · Drone litter segmentation · Tunisian coast</div>
+    <h1 class="serif">Every piece<br><em><i>of litter.</i></em></h1>
+    <p class="sub">SAM&nbsp;2 as a teacher, a 6&nbsp;MB student that runs on the board, and a test set that never leaks.</p>
+    <div class="chips">
+      <span class="chip"><span class="dot" style="background:var(--shallow)"></span>YOLO26n-seg · 3.1 M params</span>
+      <span class="chip"><span class="dot" style="background:var(--leaf)"></span>SAM 2 gated pseudo-labels</span>
+      <span class="chip"><span class="dot" style="background:var(--human)"></span>Live on device</span>
+    </div>
+  </div>
+  <div class="foot"><span class="hud">Team Karaxis · Member 1 · Member 2 · Member 3</span><span class="hud">ENSIT Tunis · 06 · 12 · 2026</span></div>
+  <aside class="notes">0:00–0:15 · Who we are, one sentence: we segment beach litter in drone images with a model small enough for the board, trained with SAM 2 as a teacher.</aside>
+</section>
+
+<!-- ================= 2 · Problem ================= -->
+<section class="slide grain" id="s2">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">The problem</span><span class="pill">02 / 14</span>
+  </div>
+  <div class="body">
+    <div class="hud kicker">Why it matters</div>
+    <h2 class="serif">Drones see the beach. <em class="s"><i>Nobody counts the litter.</i></em></h2>
+    <p class="lead">A drone flight over one beach produces thousands of tiles. Today they are screened by hand, or the survey is done on foot along a 100&nbsp;m transect.</p>
+    <div class="stats">
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--human)"></span>Typical item size</div><div class="v">≈16 <small>pixels</small></div><div class="n">a 2.5&nbsp;cm item at the median drone resolution (0.54&nbsp;cm/px)</div></div>
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--sand)"></span>Drone protocol</div><div class="v">None <small>standard</small></div><div class="n">15 European studies, 5–40&nbsp;m altitudes, manual or ad-hoc screening</div></div>
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--shallow)"></span>Our data</div><div class="v">9,539 <small>tiles</small></div><div class="n">TUN-MED-MAR-UAV-LITTER · 20,767 objects · Tunisian beaches</div></div>
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--leaf)"></span>On the beach</div><div class="v">0 <small>network</small></div><div class="n">so the model has to run on the device carried there</div></div>
+    </div>
+    <div class="row" style="grid-template-columns:1.2fr 1fr">
+      <div class="glass panel">
+        <div class="hud">What makes it hard</div>
+        <ul class="pts warn">
+          <li><b>Small, thin, shiny objects on bright sand:</b> caps, bottle necks, fabric scraps.</li>
+          <li><b>7 imbalanced classes:</b> plastic has 9.5× more objects than the rarest class.</li>
+          <li><b>Hand-drawn masks are loose:</b> a few pixels of sand are a big share of a small mask.</li>
+        </ul>
+      </div>
+      <div class="glass panel">
+        <div class="hud">What the challenge asks</div>
+        <p class="take">Get a <em><i>light, accurate</i></em> segmentation model out of the foundation models.</p>
+        <p class="small" style="margin-top:10px">Sources: Gonçalves et al., <i>Environmental Pollution</i> 315 (2022), drone beach-litter review; GESAMP 2019 (macro-litter &gt; 2.5&nbsp;cm).</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">0:15–0:40 · Litter is small (16 px), the classes are imbalanced, and beaches have no network. So we need masks, not boxes, from a model that runs on a small board.</aside>
+</section>
+
+<!-- ================= 3 · Solution ================= -->
+<section class="slide grain" id="s3">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">Our solution</span><span class="pill">03 / 14</span>
+  </div>
+  <div class="body">
+    <div class="hud kicker">Teacher → student → board</div>
+    <h2 class="serif">SAM&nbsp;2 teaches. <em><i>A 6&nbsp;MB model</i></em> does the work.</h2>
+    <p class="lead">The foundation model is used offline, on the training labels only. The deployed network is a plain YOLO26n-seg: no extra cost on the board.</p>
+    <div class="flow">
+      <div class="glass step"><div class="no">P1 · DATA</div><h3>Leak-free, balanced</h3><p>Split by source photo with a gap, gate-checked. Copy-paste of rare classes.</p><div class="k">ratio 9.5 → 3.0</div></div>
+      <div class="glass step"><div class="no">P2 · BASELINE</div><h3>YOLO26n-seg</h3><p>Family 2, NMS-free, Ultralytics defaults, 3 seeds.</p><div class="k">0.552 ± 0.007</div></div>
+      <div class="glass step"><div class="no">P3 · TEACHER</div><h3>Gated SAM&nbsp;2 labels</h3><p>SAM&nbsp;2 redraws an outline only where it agrees with the annotator. Pre-train on them, fine-tune on the originals.</p><div class="k">+1.4 mAP · +3.3 mIoU</div></div>
+      <div class="glass step"><div class="no">P4–P5 · STUDENT</div><h3>On the board</h3><p>NCNN FP16 export, numpy-only pipeline, measured at 640 × 640.</p><div class="k">5.3 MB · 248 MB RAM</div></div>
+      <div class="glass step"><div class="no">P6 · AGENT</div><h3>Self-running lab</h3><p>A LangGraph agent plans and runs the deployment experiments, builds the ablation and the Pareto chart.</p><div class="k">fully logged</div></div>
+    </div>
+    <p class="small" style="margin-top:16px">Method follows the brief: baseline → contribution → ablation → 3 seeds → test on unseen images → embedded → statistics.</p>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">0:40–1:00 · One pipeline, five steps. Key point: SAM 2 is the teacher, used offline; the student is what we deploy and what is scored.</aside>
+</section>
+
+<!-- ================= 4 · P1 Data ================= -->
+<section class="slide grain" id="s4">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">P1 · Data · Leak-free split</span><span class="pill">04 / 14</span>
+  </div>
+  <div class="body">
+    <div class="hud kicker">Finding · the official split leaks</div>
+    <h2 class="serif">A test set that <em><i>never saw</i></em> training</h2>
+    <p class="lead">1,423 of the 1,440 official test tiles share a source photo or video frame with the training set.</p>
+    <div class="stats">
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--shallow)"></span>Clean train / val / test</div><div class="v">5,894 <small>/ 814 / 803</small></div></div>
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--leaf)"></span>Leakage gate</div><div class="v">0 <small>shared · PASS</small></div></div>
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--sand)"></span>Class ratio max/min</div><div class="v">9.5 <small>→ 3.0</small></div></div>
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--human)"></span>mAP inflated by the leak</div><div class="v">+17 <small>pts</small></div></div>
+    </div>
+    <div class="row" style="grid-template-columns:1.05fr 1fr">
+      <div class="glass panel" style="padding-bottom:16px">
+        <div class="hud">Balancing · train objects per class, before → after copy-paste</div>
+        <div style="display:grid;grid-template-columns:86px 1fr 50px;gap:6px 12px;align-items:center;margin-top:14px;font-size:13.5px">
+          <span>Plastic</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:100%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:100%"></div></div></div><span class="val" style="font-size:12.5px">6,419</span>
+          <span>Fabrics</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:27.5%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:33.4%"></div></div></div><span class="val" style="font-size:12.5px">2,141</span>
+          <span>Other</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:21%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:33.3%"></div></div></div><span class="val" style="font-size:12.5px">2,140</span>
+          <span>Glass</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:19.8%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:33.9%"></div></div></div><span class="val" style="font-size:12.5px">2,179</span>
+          <span>Metal</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:14%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:33.4%"></div></div></div><span class="val" style="font-size:12.5px">2,145</span>
+          <span>Cardboard</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:13%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:33.3%"></div></div></div><span class="val" style="font-size:12.5px">2,140</span>
+          <span>Wood</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:10.5%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:33.3%"></div></div></div><span class="val" style="font-size:12.5px">2,140</span>
+        </div>
+        <p class="small" style="margin-top:10px"><span class="dot" style="background:var(--mist)"></span>before &nbsp; <span class="dot" style="background:var(--leaf)"></span>after · rare objects cut along their mask, rotated, scaled, pasted on train tiles only. Val/test keep the real mix.</p>
+      </div>
+      <div class="glass panel">
+        <div class="hud">Same model, two test sets · mask mAP50-95</div>
+        <div class="bars">
+          <div class="bar"><span>Official test (leaky)</span><div class="track"><div class="fill" style="width:72.1%;background:var(--mist)"></div></div><span class="val">0.721</span></div>
+          <div class="bar"><span>Our clean test</span><div class="track"><div class="fill grad" style="width:55.2%"></div></div><span class="val">0.552</span></div>
+        </div>
+        <p class="take" style="font-size:25px;margin-top:16px">The leak adds <em><i>17 points</i></em>. We show both, and decide on the clean one.</p>
+        <p class="small" style="margin-top:8px">Mask check: 0 broken polygons, 55 double labels (0.2%), 4 visual check sheets reviewed.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">1:00–1:30 · Our first finding: the official test leaks, +17 points. We built a grouped split with a gap and a gate that checks near-duplicates, even rotated ones. Balancing is copy-paste of rare objects, train only.</aside>
+</section>
+
+<!-- ================= 5 · P2 Baseline ================= -->
+<section class="slide grain" id="s5">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">P2 · Baseline</span><span class="pill">05 / 14</span>
+  </div>
+  <div class="body">
+    <div class="hud kicker">No foundation model · defaults · 3 seeds</div>
+    <h2 class="serif">The baseline is <em><i>the model we deploy</i></em></h2>
+    <p class="lead">So every point gained in P3 is measured on the network that runs on the board.</p>
+    <div class="row" style="grid-template-columns:1fr 1fr;margin-top:22px">
+      <div class="glass panel">
+        <div class="hud">Why YOLO26n-seg (family 2)</div>
+        <ul class="pts">
+          <li><b>NMS-free:</b> no costly post-processing step on an embedded CPU.</li>
+          <li><b>Nano size:</b> 3.09&nbsp;M params, 10.4&nbsp;GFLOPs, 6.3&nbsp;MB. It fits a 1&nbsp;GB board.</li>
+          <li><b>640 px:</b> the tile size, and the resolution the jury measures at.</li>
+          <li><b>Defaults kept</b> ("sans modification"): only epochs 40, batch 32, seed set. Kaggle 2×T4.</li>
+        </ul>
+      </div>
+      <div class="glass panel">
+        <div class="hud">Mask mAP · mean ± std over seeds 0, 1, 2</div>
+        <table class="tbl" style="margin-top:14px">
+          <tr><th></th><th class="num">Val</th><th class="num">Clean test</th><th class="num">Official (leaky)</th></tr>
+          <tr><td>mAP50</td><td class="num">0.748 ± .008</td><td class="num">0.702 ± .012</td><td class="num">0.893 ± .002</td></tr>
+          <tr class="hi"><td>mAP50-95</td><td class="num">0.604 ± .005</td><td class="num">0.552 ± .007</td><td class="num">0.721 ± .002</td></tr>
+          <tr><td>mIoU (conf .25)</td><td class="num">—</td><td class="num">0.591 ± .011</td><td class="num">—</td></tr>
+        </table>
+        <p class="small" style="margin-top:14px">Seeds agree within 0.007, so a gap above ≈ 1.5 pts is real. Best val epoch 35/40. Weakest class: Other (0.28); best: Glass (0.84).</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">1:30–1:45 · Fast slide. Why nano, why family 2, defaults, 3 seeds, the numbers.</aside>
+</section>
+
+<!-- ================= 6 · P3 Method ================= -->
+<section class="slide grain" id="s6">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">P3 · Contribution · Method</span><span class="pill">06 / 14</span>
+  </div>
+  <div class="body">
+    <div class="hud kicker">Foundation model as teacher · pseudo-annotation</div>
+    <h2 class="serif">SAM&nbsp;2 redraws the outline <em><i>only when it agrees</i></em></h2>
+    <div style="display:grid;grid-template-columns:1fr 520px;gap:16px;margin-top:18px">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="glass panel" style="padding:18px 22px">
+          <div class="hud">Agreement gate, per object</div>
+          <ul class="pts" style="gap:7px">
+            <li>Prompt <b>SAM&nbsp;2.1-tiny</b> with the annotator's box.</li>
+            <li>Keep its mask only if <b>IoU ≥ 0.75</b> with the annotator and <b>one clean piece</b> (≥ 90%).</li>
+            <li>Else keep the hand polygon. → <b>18,294 / 19,302</b> outlines refined (94.8%).</li>
+          </ul>
+        </div>
+        <div class="glass panel" style="padding:18px 22px">
+          <div class="hud">Two-stage training</div>
+          <ul class="pts" style="gap:7px">
+            <li><b>Stage 1:</b> 40 epochs on the SAM&nbsp;2 masks (tight shapes).</li>
+            <li><b>Stage 2:</b> 20 epochs on the annotator masks, so outlines match how the test is labelled.</li>
+          </ul>
+        </div>
+        <div class="glass panel" style="padding:18px 22px">
+          <div class="hud">Why drone images · state of the art</div>
+          <p class="small" style="color:rgba(233,242,238,.82);margin-top:8px">On ≈16&nbsp;px objects, a loose hand outline costs a lot of mask IoU. SAM&nbsp;2 is tight on caps and bottles but fragments fabric, hence the gate. Builds on SAM-generated masks for remote sensing (SAMRS, NeurIPS 2023) and promptable SAM&nbsp;2 (Meta, 2024), adding agreement filtering and a fine-tune back to the target label style.</p>
+        </div>
+      </div>
+      <div class="glass" style="padding:10px;overflow:hidden">
+        <img src="assets/sam2_refine_examples.jpg" alt="" style="width:100%;display:block;border-radius:10px">
+        <p class="small" style="padding:8px 6px 2px"><span style="color:var(--leaf)">green</span> = annotator · <span style="color:#ff5cf0">magenta</span> = SAM&nbsp;2 (accepted). Median IoU between the two: 0.90.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">1:45–2:15 · The contribution. Hand outlines are generous; SAM 2 is tight but sometimes wrong. We accept SAM 2 only when it agrees. Then pre-train on SAM 2, fine-tune back on the annotators. Offline only: zero cost on the board.</aside>
+</section>
+
+<!-- ================= 7 · P3 Results / Ablation ================= -->
+<section class="slide grain" id="s7">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">P3 · Ablation · 3 seeds</span><span class="pill">07 / 14</span>
+  </div>
+  <div class="body">
+    <div class="hud kicker">Clean test · never seen · mean ± std</div>
+    <h2 class="serif">SAM&nbsp;2 is a <em><i>regulariser</i></em>, not a shortcut</h2>
+    <div class="row" style="grid-template-columns:1.45fr 1fr;margin-top:20px">
+      <div class="glass panel">
+        <div class="hud">Ablation · each row adds or changes one thing</div>
+        <table class="tbl" style="margin-top:10px">
+          <tr><th>Step</th><th>Mask mAP50-95 <span style="text-transform:none;letter-spacing:0">(axis 0.50–0.58)</span></th><th class="num">mAP50-95</th><th class="num">mIoU</th></tr>
+          <tr><td>No balancing <span class="small">(1 seed)</span></td><td><div class="track" style="height:9px"><div class="fill" style="width:46.25%;background:var(--mist)"></div></div></td><td class="num">0.537</td><td class="num">0.643</td></tr>
+          <tr><td>+ balancing = <b>P2</b></td><td><div class="track" style="height:9px;overflow:visible"><div class="fill" style="width:65%;background:var(--shallow)"></div><div style="position:absolute;top:3px;height:3px;left:56.25%;width:17.5%;background:var(--foam);opacity:.8"></div></div></td><td class="num">0.552 ± .007</td><td class="num">0.591</td></tr>
+          <tr><td>+ 20 epochs, no SAM&nbsp;2 <span class="small">(control)</span></td><td><div class="track" style="height:9px;overflow:visible"><div class="fill" style="width:50%;background:var(--human)"></div><div style="position:absolute;top:3px;height:3px;left:38.75%;width:22.5%;background:var(--foam);opacity:.8"></div></div></td><td class="num">0.540 ± .009</td><td class="num">0.588</td></tr>
+          <tr><td>SAM&nbsp;2 labels only</td><td><div class="track" style="height:9px;overflow:visible"><div class="fill" style="width:32.5%;background:var(--human)"></div><div style="position:absolute;top:3px;height:3px;left:25%;width:15%;background:var(--foam);opacity:.8"></div></div></td><td class="num">0.526 ± .006</td><td class="num">0.595</td></tr>
+          <tr class="hi"><td><b>SAM&nbsp;2 + fine-tune = P3 final</b></td><td><div class="track" style="height:9px;overflow:visible"><div class="fill grad" style="width:67.5%"></div><div style="position:absolute;top:3px;height:3px;left:52.5%;width:30%;background:var(--foam);opacity:.8"></div></div></td><td class="num">0.554 ± .012</td><td class="num">0.621</td></tr>
+        </table>
+        <p class="small" style="margin-top:10px">White line = ± 1 std. Per class vs control: Metal +4.2, Glass +1.8, Fabrics +1.7, Wood +1.6, Other +1.1.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--leaf)"></span>SAM 2 effect · same 20 epochs</div><div class="v">+1.4 <small>mAP50-95</small></div><div class="n">+1.9 mAP50 · <b style="color:var(--foam)">+3.3 mIoU</b> over the control</div></div>
+        <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--shallow)"></span>Vs the P2 baseline</div><div class="v">+3.0 <small>mIoU</small></div><div class="n">+0.8 mAP50 · +0.2 mAP50-95 (within seed noise)</div></div>
+        <div class="glass panel" style="padding:16px 20px">
+          <p class="take" style="font-size:21px;margin-top:0">Without SAM&nbsp;2, 20 more epochs <em><i>memorise</i></em>: clean test −1.2, leaky test +0.9. With SAM&nbsp;2 first, they generalise.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">2:15–2:50 · The control run is the key: same extra epochs without SAM 2 overfit. With SAM 2 first, +1.4 mAP and +3.3 mIoU. We are honest: vs P2 alone, mAP50-95 is within noise; the clear gain is mIoU.</aside>
+</section>
+
+<!-- ================= 8 · P4 Test ================= -->
+<section class="slide grain" id="s8">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">P4 · Test-set results</span><span class="pill">08 / 14</span>
+  </div>
+  <div class="body">
+    <div class="hud kicker">Karaxis_predictions.json · COCO RLE masks · scored with pycocotools</div>
+    <h2 class="serif">Final model on <em><i>images it never saw</i></em></h2>
+    <div class="stats">
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--shallow)"></span>Official · mask mAP50-95</div><div class="v">0.704</div><div class="n">1,440 tiles · mAP50 0.875 · mAP75 0.802</div></div>
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--shallow)"></span>Official · mIoU</div><div class="v">0.772</div><div class="n">7 classes, background excluded</div></div>
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--leaf)"></span>Clean · mask mAP50-95</div><div class="v">0.522</div><div class="n">803 tiles, no shared source · mAP50 0.663</div></div>
+      <div class="glass stat"><div class="hud"><span class="dot" style="background:var(--leaf)"></span>Clean · mIoU</div><div class="v">0.608</div><div class="n">conf 0.5, chosen on val, not on test</div></div>
+    </div>
+    <div class="row" style="grid-template-columns:1.25fr 1fr">
+      <div class="glass panel" style="padding-bottom:16px">
+        <div class="hud">Mask mAP50-95 per class · <span style="color:var(--mist)">official</span> / <span style="color:var(--leaf)">clean</span></div>
+        <div style="display:grid;grid-template-columns:86px 1fr 92px;gap:5px 12px;align-items:center;margin-top:12px;font-size:13.5px">
+          <span>Glass</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:84.7%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:84.8%"></div></div></div><span class="val" style="font-size:12.5px">.847 / .848</span>
+          <span>Metal</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:84.2%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:63.5%"></div></div></div><span class="val" style="font-size:12.5px">.842 / .635</span>
+          <span>Plastic</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:77.5%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:63.2%"></div></div></div><span class="val" style="font-size:12.5px">.775 / .632</span>
+          <span>Cardboard</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:68%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:36.3%"></div></div></div><span class="val" style="font-size:12.5px">.680 / .363</span>
+          <span>Wood</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:65.2%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:46.8%"></div></div></div><span class="val" style="font-size:12.5px">.652 / .468</span>
+          <span>Fabrics</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:61.1%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:43.9%"></div></div></div><span class="val" style="font-size:12.5px">.611 / .439</span>
+          <span>Other</span><div><div class="track" style="height:5px;margin-bottom:3px"><div class="fill" style="width:52.4%;background:var(--mist)"></div></div><div class="track" style="height:5px"><div class="fill grad" style="width:27%"></div></div></div><span class="val" style="font-size:12.5px">.524 / .270</span>
+        </div>
+      </div>
+      <div class="glass panel">
+        <div class="hud">Read it right</div>
+        <ul class="pts" style="gap:8px">
+          <li><b>1,423 / 1,440</b> official test tiles share a source photo with train. The <b>clean test measures generalisation</b>.</li>
+          <li>Final model = P3 final <b>seed 0, chosen on val</b>. Seed 2 scores higher on test (0.568); we did not pick it.</li>
+          <li>pycocotools reads 2–3 pts below Ultralytics for every model; we report the jury's tool.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">2:50–3:15 · Headline on the official test: 0.704 mask mAP, 0.772 mIoU. Right next to it, the honest clean number. Glass is easy, "Other" is the hard class.</aside>
+</section>
+
+<!-- ================= 9 · P5 On the board ================= -->
+<section class="slide grain" id="s9">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">P5 · Embedded &amp; energy</span><span class="pill">09 / 14</span>
+  </div>
+  <div class="body">
+    <div class="hud kicker">640 × 640 · full pipeline incl. masks · numpy + ncnn, no PyTorch</div>
+    <h2 class="serif">It runs <em><i>on the board</i></em>, not the laptop</h2>
+    <div class="row" style="grid-template-columns:1.2fr 1fr;margin-top:18px">
+      <div class="glass panel">
+        <div class="hud">Measured with the jury · <span class="todo">board model</span> · NCNN FP16</div>
+        <table class="tbl" style="margin-top:10px">
+          <tr><th>Metric</th><th class="num">Ours</th><th class="num">Grid (SBC / phone)</th></tr>
+          <tr><td>FPS</td><td class="num"><span class="todo">__</span></td><td class="num">≥10 · 5–10 · 2–5 · &lt;2</td></tr>
+          <tr><td>Latency p50 / p95</td><td class="num"><span class="todo">__ / __ ms</span></td><td class="num">p95 &lt;150 · 150–500 · &gt;500</td></tr>
+          <tr><td>Power · J/image · FPS/W</td><td class="num"><span class="todo">__ W · __ J · __</span></td><td class="num">USB wattmeter</td></tr>
+          <tr><td>Temperature · throttling</td><td class="num"><span class="todo">__ °C · __</span></td><td class="num">over the run</td></tr>
+          <tr><td>Peak RAM · model size</td><td class="num"><span class="todo">__ MB</span> · 5.3 MB</td><td class="num">—</td></tr>
+          <tr><td>Params · FLOPs</td><td class="num">3.09 M · 10.4 G</td><td class="num">at 640</td></tr>
+        </table>
+        <p class="small" style="margin-top:10px">Pi 3B+ (1 GB) dry run, under-voltage, CPU held at 600&nbsp;MHz: 0.50 FPS, p50 1.98 s / p95 2.15 s, 248 MB RAM, 57 °C. Fixed supply expected ≈ 1 s/image.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="glass panel">
+          <div class="hud">Quantization · accuracy kept (clean test, 803 tiles)</div>
+          <table class="tbl" style="margin-top:8px">
+            <tr><th>Format</th><th class="num">Size</th><th class="num">Mask mAP50-95</th></tr>
+            <tr><td>FP32 (ONNX = NCNN)</td><td class="num">10.6 MB</td><td class="num">0.524</td></tr>
+            <tr class="hi"><td>NCNN FP16 <span class="tag g">deployed</span></td><td class="num">5.3 MB</td><td class="num">0.525 <span class="small">(Δ +0.03)</span></td></tr>
+            <tr><td>ONNX INT8</td><td class="num">3.3 MB</td><td class="num">0.508 <span class="small">(Δ −1.7)</span></td></tr>
+          </table>
+        </div>
+        <div class="glass panel" style="padding:16px 22px">
+          <p class="take" style="font-size:21px;margin-top:0">FP16 halves the size <em><i>for free</i></em>. INT8 costs 1.7 pts and is not faster on this ARM CPU.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">3:15–3:45 · Fill the dashed values with this morning's jury measurement. Explain why FP16, not INT8: measured, not assumed.</aside>
+</section>
+
+<!-- ================= 10 · P6 Agent ================= -->
+<section class="slide grain" id="s10">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">P6 · AI agent</span><span class="pill">10 / 14</span>
+  </div>
+  <div class="body">
+    <div class="hud kicker">LangGraph · ReAct planner &amp; analyst · parallel experiment subgraphs</div>
+    <h2 class="serif">An agent that <em><i>runs the lab</i></em></h2>
+    <div style="display:grid;grid-template-columns:1fr 470px;gap:14px;margin-top:18px">
+      <div class="glass" style="padding:10px"><img src="assets/p6_workflow.png" alt="" style="width:100%;display:block;border-radius:10px"></div>
+      <div class="glass panel" style="padding:16px 18px">
+        <div class="hud">Accuracy – latency Pareto · produced by the agent</div>
+        <svg viewBox="0 0 440 250" width="100%" style="margin-top:6px;font-family:Geist Mono,monospace">
+          <g stroke="rgba(159,184,182,.14)"><line x1="50" y1="20" x2="430" y2="20"/><line x1="50" y1="86" x2="430" y2="86"/><line x1="50" y1="153" x2="430" y2="153"/><line x1="50" y1="220" x2="430" y2="220"/></g>
+          <g fill="#9fb8b6" font-size="10"><text x="44" y="24" text-anchor="end">.530</text><text x="44" y="90" text-anchor="end">.520</text><text x="44" y="157" text-anchor="end">.510</text><text x="44" y="224" text-anchor="end">.500</text>
+          <text x="50" y="236">60</text><text x="177" y="236" text-anchor="middle">70</text><text x="303" y="236" text-anchor="middle">80</text><text x="430" y="236" text-anchor="end">90 ms</text></g>
+          <text x="240" y="249" fill="#9fb8b6" font-size="9.5" text-anchor="middle">p50 latency · laptop CPU, 4 threads · 803 clean-test tiles</text>
+          <text x="12" y="120" fill="#9fb8b6" font-size="9.5" text-anchor="middle" transform="rotate(-90 12 120)">mask mAP50-95</text>
+          <polyline points="145,59 350,57" fill="none" stroke="#3fd08a" stroke-dasharray="4 4"/>
+          <circle cx="145" cy="59" r="7" fill="#3fd08a"/><text x="128" y="40" fill="#e9f2ee" font-size="11">ONNX FP32 · 10.6 MB</text>
+          <circle cx="350" cy="57" r="7" fill="#3fd08a"/><text x="425" y="40" fill="#e9f2ee" font-size="11" text-anchor="end">NCNN FP16 · 5.3 MB</text>
+          <circle cx="276" cy="59" r="6" fill="none" stroke="#9fb8b6" stroke-width="2"/><text x="276" y="84" fill="#9fb8b6" font-size="10.5" text-anchor="middle">NCNN FP32</text>
+          <circle cx="146" cy="170" r="6" fill="none" stroke="#ff8a1e" stroke-width="2"/><text x="158" y="174" fill="#ff8a1e" font-size="11">ONNX INT8 · 3.3 MB · −1.7 pts</text>
+        </svg>
+        <p class="small" style="margin-top:2px">Filled = Pareto front (accuracy · latency · size). Planner and analyst: gpt-oss-120b on Groq; 12 experiments. Energy axis from the wattmeter (<span class="mono">watts.json</span>).</p>
+      </div>
+    </div>
+    <div class="row" style="grid-template-columns:repeat(3,1fr);margin-top:14px">
+      <div class="glass panel" style="padding:14px 18px"><div class="hud">Plans &amp; launches</div><p class="small" style="color:rgba(233,242,238,.82);margin-top:6px">LLM planner picks formats and thread counts; each experiment = infer → COCO score → log, in parallel.</p></div>
+      <div class="glass panel" style="padding:14px 18px"><div class="hud">Computes &amp; tabulates</div><p class="small" style="color:rgba(233,242,238,.82);margin-top:6px">p50/p95, FPS, J/image, quantization loss, and the training ablation table, built from the seed summaries.</p></div>
+      <div class="glass panel" style="padding:14px 18px"><div class="hud">Logs everything</div><p class="small" style="color:rgba(233,242,238,.82);margin-top:6px">experiments.jsonl, every node and tool call in trace.jsonl, versions in run_meta.json, analyst report.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">3:45–4:05 · The agent plans the deployment experiments, runs them in parallel, scores them with COCO tools, and draws the Pareto chart and ablation table by itself.</aside>
+</section>
+
+<!-- ================= 11 · Demo ================= -->
+<section class="slide grain" id="s11">
+  <img src="assets/hero_tile_masks.jpg" alt="" style="position:absolute;right:40px;top:96px;width:540px;height:540px;object-fit:cover;border-radius:18px;border:1px solid var(--hair)">
+  <div class="corner" style="right:30px;top:86px;border-width:1px 1px 0 0"></div>
+  <div class="corner" style="right:30px;top:614px;border-width:0 1px 1px 0"></div>
+  <div class="readout" style="right:60px;top:116px"><div class="hud">Computed on</div><div class="big" style="font-size:22px">the board</div><div class="hud" style="margin-top:6px">Wi-Fi off</div></div>
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">Live demo</span><span class="pill">11 / 14</span>
+  </div>
+  <div class="body" style="right:620px">
+    <div class="hud kicker">60 seconds · live</div>
+    <h2 class="serif">Watch it <em><i>segment.</i></em></h2>
+    <ul class="pts ok" style="margin-top:26px;gap:16px">
+      <li><b>1 · Unseen test tiles</b> from the clean test, under the board's camera.</li>
+      <li><b>2 · Masks and classes</b> drawn live, with FPS, latency and temperature on screen.</li>
+      <li><b>3 · Wi-Fi off.</b> It keeps segmenting: the board computes, not the laptop.</li>
+      <li><b>4 · Wattmeter</b> on the USB supply shows the power draw.</li>
+    </ul>
+    <p class="small" style="margin-top:24px">Backup: recorded video of the same run.</p>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">4:05–4:30 · Switch to the board. Show masks, readouts, then turn Wi-Fi off. If anything fails, play the backup video.</aside>
+</section>
+
+<!-- ================= 12 · Limits & next ================= -->
+<section class="slide grain" id="s12">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">Honest limits · next steps</span><span class="pill">12 / 14</span>
+  </div>
+  <div class="body">
+    <div class="hud kicker">What we know we don't know</div>
+    <h2 class="serif">Honest about <em class="s"><i>the limits</i></em></h2>
+    <div class="row" style="grid-template-columns:1fr 1fr;margin-top:24px">
+      <div class="glass panel">
+        <div class="hud">Limits</div>
+        <ul class="pts warn">
+          <li>Gain over P2 on mask mAP50-95 is <b>+0.2, within seed noise</b>. The clear gains are mIoU (+3.0) and +1.4 at equal budget.</li>
+          <li>The no-balancing ablation has <b>1 seed</b>.</li>
+          <li><b>"Other" stays weak</b> (0.27 clean): a catch-all class with no consistent shape.</li>
+          <li>Speed on a 1 GB board is <b>below 2 FPS</b>: fine for survey tiles, not for video.</li>
+        </ul>
+      </div>
+      <div class="glass panel">
+        <div class="hud">Next</div>
+        <ul class="pts ok">
+          <li><b>Multi-family comparison</b> (YOLO11n-seg, same notebook, same conditions).</li>
+          <li><b>Simulated drone mission:</b> slide a flight path over a full orthophoto, tile by tile, on the board, and output a litter map.</li>
+          <li><b>Small-object tiling</b> at inference for &lt;16&nbsp;px items (SAHI-style).</li>
+          <li><b>BePLi v2</b> as declared external pre-training data, to test cross-domain generalisation.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">4:30–4:40 · Say the limits ourselves before the jury does.</aside>
+</section>
+
+<!-- ================= 13 · BMC ================= -->
+<section class="slide grain" id="s13">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">Impact · Business Model Canvas</span><span class="pill">13 / 14</span>
+  </div>
+  <div class="body" style="top:90px">
+    <div class="hud kicker">From a hackathon model to a coastal monitoring service</div>
+    <div class="bmc">
+      <div class="glass c" style="grid-column:1/3;grid-row:1/3"><div class="hud">Key partners</div><ul>
+        <li>Coastal protection agency (APAL), municipalities</li><li>Drone operators and certified pilots</li><li>Beach-cleanup NGOs and volunteers</li><li>Universities (dataset, labelling, research)</li></ul></div>
+      <div class="glass c" style="grid-column:3/5;grid-row:1/2"><div class="hud">Key activities</div><ul>
+        <li>Survey flights and on-device segmentation</li><li>Retraining with SAM&nbsp;2 labels on new beaches</li><li>Litter maps and seasonal reports</li></ul></div>
+      <div class="glass c" style="grid-column:3/5;grid-row:2/3"><div class="hud">Key resources</div><ul>
+        <li>6 MB edge model + SAM&nbsp;2 label pipeline</li><li>Leak-free Tunisian drone dataset</li><li>Agent for automated re-evaluation</li></ul></div>
+      <div class="glass c vp" style="grid-column:5/7;grid-row:1/3"><div class="hud">Value proposition</div>
+        <div class="big">Where, how much, and <em><i>what kind</i></em> of litter, per beach.</div><ul>
+        <li>Masks by material: plastic, glass, metal…</li><li>Works offline, on a cheap board</li><li>Repeatable numbers instead of manual screening</li><li>Targets cleanups and shows if they worked</li></ul></div>
+      <div class="glass c" style="grid-column:7/9;grid-row:1/2"><div class="hud">Customer relationships</div><ul>
+        <li>Seasonal monitoring contracts</li><li>Dashboard with trends per site</li><li>Co-labelling with local teams</li></ul></div>
+      <div class="glass c" style="grid-column:7/9;grid-row:2/3"><div class="hud">Channels</div><ul>
+        <li>Public tenders, municipal programmes</li><li>Drone-service companies (licence)</li><li>Hotel and tourism associations</li></ul></div>
+      <div class="glass c" style="grid-column:9/11;grid-row:1/3"><div class="hud">Customer segments</div><ul>
+        <li>Coastal municipalities and agencies</li><li>Hotels and beach concessions</li><li>NGOs and research labs</li><li>Producers under packaging-waste (EPR) schemes: material breakdown</li></ul></div>
+      <div class="glass c" style="grid-column:1/6;grid-row:3/4"><div class="hud">Cost structure</div><ul>
+        <li>Drone, board and pilot time in the field</li><li>GPU time for retraining (Kaggle-scale today)</li><li>Label review for new regions</li></ul></div>
+      <div class="glass c" style="grid-column:6/11;grid-row:3/4"><div class="hud">Revenue streams</div><ul>
+        <li>Per-survey fee (per km of coastline)</li><li>Annual monitoring subscription with reports</li><li>On-device model licence for drone operators</li></ul></div>
+    </div>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">4:40–4:50 · Only if time: who would pay for this and why. Keep it to one sentence: per-beach, per-material litter maps for municipalities, offline.</aside>
+</section>
+
+<!-- ================= 14 · Scorecard / close ================= -->
+<section class="slide grain" id="s14">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">What we deliver</span><span class="pill">14 / 14</span>
+  </div>
+  <div class="body">
+    <div class="hud kicker">Every part of the brief · where to check it</div>
+    <h2 class="serif">Every part, <em><i>with evidence</i></em></h2>
+    <div class="glass panel" style="margin-top:20px;padding:14px 22px">
+      <table class="tbl">
+        <tr><th style="width:150px">Part</th><th>Evidence</th><th style="width:120px">Status</th></tr>
+        <tr><td>P1 Data</td><td>Before/after class stats · grouped split + leakage gate PASS · 4 mask-check sheets</td><td><span class="tag g">done</span></td></tr>
+        <tr><td>P2 Baseline</td><td>YOLO26n-seg (family 2), defaults, 3 seeds, val results, choices justified</td><td><span class="tag g">done</span></td></tr>
+        <tr><td>P3 Foundation</td><td>Gated SAM&nbsp;2 pseudo-labels · ablation with control · 3 seeds mean ± std · clean test</td><td><span class="tag g">done</span></td></tr>
+        <tr><td>P4 Test</td><td>Karaxis_predictions.json (COCO RLE) · mask mAP50-95 0.704 · mIoU 0.772</td><td><span class="tag g">submitted</span></td></tr>
+        <tr><td>P5 Embedded</td><td>ONNX + NCNN export · FP16 vs INT8 loss · params/FLOPs · board measurement at 640</td><td><span class="tag s">jury slot</span></td></tr>
+        <tr><td>P6 Agent</td><td>LangGraph agent · auto metrics + ablation · Pareto chart · workflow diagram</td><td><span class="tag g">done</span></td></tr>
+        <tr><td>P7 Report</td><td>Code, versions, seeds, .pt + .onnx · 10-page report · this pitch + live demo</td><td><span class="tag g">delivered</span></td></tr>
+      </table>
+    </div>
+    <p class="take" style="font-size:32px;margin-top:22px">Honest test, a teacher that helps, <em><i>a model that fits in the field.</i></em></p>
+  </div>
+  <div class="foot"><span class="hud">Team Karaxis · Thank you · Questions</span><span class="hud">Coastal-FoundationSeg</span></div>
+  <aside class="notes">4:50–5:00 · One sentence to close, then questions.</aside>
+</section>
+
+<!-- ================= A1 · Reproducibility ================= -->
+<section class="slide grain" id="s15">
+  <div class="top">
+    <span class="brand"><img src="assets/coasteye-icon.svg" alt=""><span class="name"><i>Coast</i><b>Eye</b></span></span>
+    <span class="hud mid">Appendix · Reproducibility</span><span class="pill">A1</span>
+  </div>
+  <div class="body">
+    <div class="hud kicker">For the Q&amp;A</div>
+    <h2 class="serif">Every run can be <em><i>re-run</i></em></h2>
+    <div class="row" style="grid-template-columns:1fr 1fr;margin-top:22px">
+      <div class="glass panel">
+        <div class="hud">Settings</div>
+        <table class="tbl" style="margin-top:8px">
+          <tr><td>Framework</td><td class="num">Ultralytics 8.4.227</td></tr>
+          <tr><td>Model</td><td class="num">YOLO26n-seg, 640 px</td></tr>
+          <tr><td>Seeds</td><td class="num">0, 1, 2 · deterministic</td></tr>
+          <tr><td>Stage 1 / Stage 2</td><td class="num">40 ep / 20 ep · batch 32</td></tr>
+          <tr><td>Stage 2 changes</td><td class="num">warmup 1 ep · mosaic off last 10</td></tr>
+          <tr><td>SAM 2 teacher</td><td class="num">SAM 2.1-tiny · IoU gate 0.75</td></tr>
+          <tr><td>Hardware</td><td class="num">Kaggle 2×T4 · RTX 3050 laptop</td></tr>
+        </table>
+      </div>
+      <div class="glass panel">
+        <div class="hud">Per seed · clean test mask mAP50-95</div>
+        <table class="tbl" style="margin-top:8px">
+          <tr><th></th><th class="num">Seed 0</th><th class="num">Seed 1</th><th class="num">Seed 2</th></tr>
+          <tr><td>P2 baseline</td><td class="num">0.560</td><td class="num" colspan="2" style="text-align:center">mean 0.552 ± 0.007</td></tr>
+          <tr class="hi"><td>P3 final</td><td class="num">0.546</td><td class="num">0.548</td><td class="num">0.568</td></tr>
+        </table>
+        <p class="small" style="margin-top:14px">Code: <span class="mono">p1/</span> split, gate, balancing · <span class="mono">p3/sam_refine.py</span> · <span class="mono">kaggle/*.ipynb</span> training · <span class="mono">p4/</span> COCO export and scoring · <span class="mono">p5/</span> export, board inference, benchmark · <span class="mono">p6/</span> agent. Every result and what it means: <span class="mono">results.md</span>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="hud">CoastEye · Greenathon 1.0</span><span class="hud">Coastal-FoundationSeg</span></div>
+</section>
+
+<script>
+  // Fit the 1280×720 deck to the window; arrows / space / PageUp-Down to move; N toggles speaker notes; P prints all slides.
+  const slides = [...document.querySelectorAll('.slide')];
+  function fit() {
+    const s = Math.min(innerWidth / 1280, innerHeight / 720);
+    document.body.style.transform = `translate(${(innerWidth - 1280 * s) / 2}px, ${(innerHeight - 720 * s) / 2}px) scale(${s})`;
+  }
+  function idx() { const i = slides.findIndex(s => '#' + s.id === location.hash); return i < 0 ? 0 : i; }
+  function go(i) { i = Math.max(0, Math.min(slides.length - 1, i)); location.hash = slides[i].id; }
+  addEventListener('resize', fit); fit();
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(idx() + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(idx() - 1); }
+    if (e.key === 'Home') go(0);
+    if (e.key === 'End') go(slides.length - 1);
+    if (e.key === 'n' || e.key === 'N') document.body.classList.toggle('show-notes');
+  });
+</script>
+<style>
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { width: 1280px; height: auto; overflow: visible; background: var(--abyss); }
+    body { transform: none !important; }
+    .slide { display: block !important; page-break-after: always; break-after: page; }
+    aside.notes { display: none !important; }
+  }
+</style>
+</body>
+</html>
