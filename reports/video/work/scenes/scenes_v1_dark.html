@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CoastEye video scenes</title>
+<!--
+  Every scene of the CoastEye 60 s video, drawn at 1440x810 and driven by time only:
+  open scenes.html?scene=<name>, await window.ready, then call await window.render(t) for t in seconds.
+  Nothing animates on its own (no CSS transitions), so each frame is the same on every render.
+  Served from the repo root (python -m http.server), so /reports/... and /web/... paths resolve.
+-->
+<style>
+@font-face{font-family:"Geist";src:url(/reports/slides/assets/geist.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Geist Mono";src:url(/reports/slides/assets/geist-mono.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Instrument Serif";src:url(/reports/slides/assets/instrument-serif.woff2) format("woff2");font-style:normal}
+@font-face{font-family:"Instrument Serif";src:url(/reports/slides/assets/instrument-serif-italic.woff2) format("woff2");font-style:italic}
+:root{--abyss:#021015;--deep:#06222b;--trench:#0a3440;--lagoon:#127a7a;--shallow:#4fd1c5;--foam:#e9f2ee;--mist:#9fb8b6;--sand:#e9d6a6;--leaf:#3fd08a;--human:#ff8a1e;--machine:#4c86ff}
+*{box-sizing:border-box}
+html,body{margin:0;width:1440px;height:810px;overflow:hidden;background:var(--abyss);color:var(--foam);font-family:"Geist",sans-serif;-webkit-font-smoothing:antialiased}
+body.alpha,html.alpha{background:transparent}
+#stage{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+.hud{font-family:"Geist Mono",monospace;text-transform:uppercase;letter-spacing:.14em;font-size:22px;color:var(--mist)}
+.serif{font-family:"Instrument Serif",serif;font-weight:400;line-height:1.02;letter-spacing:-.005em}
+.it{font-style:italic}
+.body{font-size:27px;line-height:1.38;color:var(--mist)}
+.glass{background:linear-gradient(160deg,rgba(10,52,64,.55),rgba(2,16,21,.55));border:1px solid rgba(159,184,182,.14);border-radius:22px}
+.bg{position:absolute;inset:-60px;background:
+  radial-gradient(1100px 700px at 82% 12%,rgba(18,122,122,.26),transparent 62%),
+  radial-gradient(900px 620px at 8% 105%,rgba(79,209,197,.10),transparent 60%),var(--abyss)}
+.frame{position:absolute;overflow:hidden;border-radius:24px;border:1px solid rgba(159,184,182,.18);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.frame img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:16px;vertical-align:middle}
+.row{display:flex;align-items:center;font-size:27px;color:var(--foam);margin-top:20px}
+.pill{display:inline-block;padding:9px 18px;border-radius:999px;font-family:"Geist Mono",monospace;font-size:22px;letter-spacing:.14em;text-transform:uppercase}
+.cell{position:absolute;padding:26px 28px 22px}
+.cell .v{font-family:"Instrument Serif",serif;font-size:76px;line-height:1;color:var(--foam);white-space:nowrap}
+.cell .u{font-family:"Geist",sans-serif;font-size:30px;color:var(--shallow);margin-left:10px}
+.cell .l{font-size:22px;color:var(--mist);margin-top:14px;line-height:1.3}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const S = document.getElementById("stage");
+const Q = new URLSearchParams(location.search);
+const NAME = Q.get("scene") || "hook";
+const DRONE = "/web/public/data/drone/";
+const NAMES = ["Cardboard", "Fabrics", "Glass", "Metal", "Other", "Plastic", "Wood"];
+// litter class colours of the CoastEye console (web/src/components/mission/station.ts CLASS_COLORS)
+const CLS = {Cardboard:"#d4a373", Fabrics:"#e36fd0", Glass:"#4fd1c5", Metal:"#a9b8c9", Other:"#c9c26a", Plastic:"#4c86ff", Wood:"#ff8a1e"};
+const EYE = `<svg viewBox="3 14 58 37" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd1c5"/><stop offset="1" stop-color="#3fd08a"/></linearGradient><clipPath id="e"><path d="M6 33 C 13 20, 23 16, 32 20 S 51 18, 58 31 C 49 44, 40 48, 32 48 S 13 44, 6 33 Z"/></clipPath></defs><path d="M6 33 C 13 20, 23 16, 32 20 S 51 18, 58 31" fill="none" stroke="#e9f2ee" stroke-width="3" stroke-linecap="round"/><path d="M6 33 C 13 43, 23 48, 32 48 S 51 43, 58 31" fill="none" stroke="#e9d6a6" stroke-width="3" stroke-linecap="round"/><g clip-path="url(#e)"><circle cx="32" cy="33" r="11" fill="none" stroke="url(#g)" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="32" cy="33" r="7.5" fill="none" stroke="url(#g)" stroke-width="1.4"/><path d="M32 26 C 35.5 30, 35.5 36, 32 40.5 C 28.5 36, 28.5 30, 32 26 Z" fill="#3fd08a"/></g></svg>`;
+
+// ---- time helpers -------------------------------------------------------------------------------------------------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, d) => clamp((t - a) / d);
+const out3 = (p) => 1 - Math.pow(1 - p, 3);
+const inout = (p) => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const lerp = (a, b, p) => a + (b - a) * p;
+function rise(el, t, a, d = .7, dist = 28) { const p = out3(prog(t, a, d)); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dist}px)`; }
+function fade(el, t, a, d = .6) { el.style.opacity = out3(prog(t, a, d)); }
+const $ = (id) => document.getElementById(id);
+const html = (s) => { S.insertAdjacentHTML("beforeend", s); };
+function seeded(n) { let s = n; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
+const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+function polySvg(litter, cls = "") {
+  return `<svg class="abs ${cls}" style="inset:0;width:100%;height:100%" viewBox="0 0 1 1" preserveAspectRatio="none">` +
+    litter.map((l, k) => `<polygon data-k="${k}" points="${l.poly.map((p) => p.join(",")).join(" ")}" fill="${CLS[l.cls]}55" stroke="${CLS[l.cls]}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`).join("") + `</svg>`;
+}
+
+// ---- scenes -------------------------------------------------------------------------------------------------------
+const SCENES = {};
+
+// 0-5 s  Hook: a field of real drone tiles seen from above, the model's masks appear, then the promise.
+SCENES.hook = {
+  dur: 5.2,
+  async build() {
+    const drone = await (await fetch("drone_litter.json")).json();
+    const rich = drone.filter((d) => d.litter.length >= 2);
+    const cols = 8, rows = 6, sz = 300;
+    let tiles = "";
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const d = rich[(r * cols + c * 5 + r * 3) % rich.length];
+      tiles += `<div class="abs tile" style="left:${c * sz}px;top:${r * sz}px;width:${sz}px;height:${sz}px;background:url(${DRONE}${d.id}.jpg) center/cover">${polySvg(d.litter, "m")}</div>`;
+    }
+    html(`<div id="mosaic" class="abs" style="left:50%;top:50%;width:${cols * sz}px;height:${rows * sz}px;transform-origin:50% 50%">${tiles}</div>
+      <div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(2,16,21,.94) 0%,rgba(2,16,21,.80) 34%,rgba(2,16,21,.25) 70%,rgba(2,16,21,.15) 100%)"></div>
+      <div class="abs" style="inset:0;background:radial-gradient(1300px 900px at 60% 50%,transparent 55%,rgba(2,16,21,.75) 100%)"></div>
+      <div id="k" class="abs hud" style="left:96px;top:196px;color:var(--shallow);display:flex;align-items:center;gap:16px"><span style="width:58px;height:37px;display:inline-block">${EYE}</span>CoastEye</div>
+      <div class="abs serif" style="left:92px;top:262px;font-size:86px">
+        <div id="l1">Beach litter,</div><div id="l2">mapped from the sky,</div><div id="l3" class="it" style="color:var(--shallow)">computed on a phone.</div>
+      </div>
+      <div id="cap" class="abs hud" style="left:96px;bottom:54px;font-size:22px">Real drone tiles · masks drawn by the CoastEye model</div>
+      <div id="black" class="abs" style="inset:0;background:#000"></div>`);
+    this.masks = [...document.querySelectorAll("#mosaic polygon")];
+    const rnd = seeded(7);
+    this.order = this.masks.map(() => rnd());
+  },
+  render(t) {
+    const p = t / this.dur;
+    $("mosaic").style.transform = `translate(-50%,-50%) perspective(1700px) rotateX(${lerp(30, 24, p)}deg) rotateZ(-9deg) translate(${lerp(140, -60, inout(p))}px,${lerp(40, -50, p)}px) scale(${lerp(1.02, 1.12, p)})`;
+    this.masks.forEach((m, i) => { m.style.opacity = out3(prog(t, .7 + this.order[i] * 2.4, .35)); });
+    rise($("k"), t, .25); rise($("l1"), t, .45, .8); rise($("l2"), t, 1.05, .8); rise($("l3"), t, 1.75, .8);
+    fade($("cap"), t, 2.6, .6);
+    $("black").style.opacity = 1 - out3(prog(t, 0, .7));
+  },
+};
+
+// 5-12 s  Problem: the deck's framing (reports/slides/pitch.html slide 2), on a real drone tile.
+SCENES.problem = {
+  dur: 7.4,
+  async build() {
+    const drone = await (await fetch("drone_litter.json")).json();
+    const d = drone.find((x) => x.id === "001_posidonia");
+    // smallest predicted item: the camera pushes in on it
+    const area = (pl) => { let a = 0; for (let i = 0; i < pl.length; i++) { const [x1, y1] = pl[i], [x2, y2] = pl[(i + 1) % pl.length]; a += x1 * y2 - x2 * y1; } return Math.abs(a / 2); };
+    const cen = (pl) => [pl.reduce((s, p) => s + p[0], 0) / pl.length, pl.reduce((s, p) => s + p[1], 0) / pl.length];
+    const mid = d.litter.filter((l) => { const [x, y] = cen(l.poly); return x > .25 && x < .72 && y > .25 && y < .75; });
+    const it = [...(mid.length ? mid : d.litter)].sort((a, b) => area(a.poly) - area(b.poly))[0];
+    const cx = it.poly.reduce((s, p) => s + p[0], 0) / it.poly.length, cy = it.poly.reduce((s, p) => s + p[1], 0) / it.poly.length;
+    this.f = [cx, cy];
+    html(`<div class="bg" id="bg"></div>
+      <div id="fr" class="frame" style="left:792px;top:96px;width:580px;height:618px">
+        <div id="zoom" class="abs" style="inset:0;transform-origin:${cx * 100}% ${cy * 100}%">
+          <img src="${DRONE}${d.id}.jpg" style="width:100%;height:100%;object-fit:cover">
+          <svg class="abs" style="inset:0;width:100%;height:100%" viewBox="0 0 1 1" preserveAspectRatio="none">
+            <circle id="ring" cx="${cx}" cy="${cy}" r=".06" fill="none" stroke="#e9d6a6" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-dasharray="6 6"/>
+          </svg>
+        </div>
+      </div>
+      <div id="tag" class="abs pill" style="left:0;top:0;background:rgba(2,16,21,.78);color:var(--sand);border:1px solid rgba(233,214,166,.45)">Easy to miss</div>
+      <div id="k" class="abs hud" style="left:96px;top:118px;color:var(--shallow)">The problem</div>
+      <div class="abs serif" style="left:92px;top:166px;font-size:70px;width:660px">
+        <div id="l1">Drones see the beach.</div><div id="l2" class="it" style="color:var(--sand)">Nobody counts the litter.</div>
+      </div>
+      <div class="abs" style="left:96px;top:372px;width:640px">
+        <div id="r1" class="row"><span class="dot" style="background:var(--human)"></span>Thousands of tiles per flight, screened by hand</div>
+        <div id="r2" class="row"><span class="dot" style="background:var(--sand)"></span>Small, thin, shiny items on bright sand and seagrass</div>
+        <div id="r3" class="row"><span class="dot" style="background:var(--shallow)"></span>No network on the beach</div>
+      </div>`);
+  },
+  render(t) {
+    $("bg").style.transform = `translate(${-t * 4}px,0)`;
+    rise($("k"), t, .1); rise($("l1"), t, .25, .8); rise($("l2"), t, .85, .8);
+    rise($("r1"), t, 1.9, .6, 18); rise($("r2"), t, 2.4, .6, 18); rise($("r3"), t, 2.9, .6, 18);
+    fade($("fr"), t, 0, .6);
+    const z = lerp(1.0, 1.75, inout(prog(t, .8, 5.2)));
+    $("zoom").style.transform = `scale(${z})`;
+    const rp = out3(prog(t, 4.0, .6));
+    const ring = $("ring"); ring.style.opacity = rp; ring.setAttribute("r", (lerp(.12, .07, rp) / z * 1.75).toFixed(4));
+    // tag sits next to the ring, in screen space
+    const fx = 792 + 580 * this.f[0], fy = 96 + 618 * this.f[1];
+    const tg = $("tag"); tg.style.opacity = out3(prog(t, 4.3, .5));
+    tg.style.transform = `translate(${Math.min(fx + 70, 1372 - 230)}px,${Math.max(110, fy - 110)}px)`;
+  },
+};
+
+// 12-22 s  Method: SAM 2 teaches (sam2_refine.jpg), a small model does the work (hero_tile_masks.jpg).
+SCENES.method = {
+  dur: 10.4,
+  async build() {
+    html(`<div class="bg" id="bg"></div>
+      <div id="A" class="abs" style="inset:0">
+        <div id="ak" class="abs hud" style="left:96px;top:150px;color:var(--shallow)">Method · 1 · Teacher</div>
+        <div id="at" class="abs serif" style="left:92px;top:198px;font-size:76px">SAM 2 teaches.</div>
+        <div id="ab" class="abs body" style="left:96px;top:306px;width:480px">It redraws loose hand-drawn outlines, only where it agrees with the annotator.</div>
+        <div id="al" class="abs" style="left:96px;top:486px;font-size:24px;line-height:1.9">
+          <div><span class="dot" style="background:#00ff00"></span>Annotator</div>
+          <div><span class="dot" style="background:#ff00ff"></span>SAM 2</div>
+        </div>
+        <div id="af" class="frame" style="left:622px;top:82px;width:760px;height:592px"><img id="ai" src="/reports/rapport/figures/sam2_refine.jpg"></div>
+      </div>
+      <div id="B" class="abs" style="inset:0">
+        <div id="bk" class="abs hud" style="left:96px;top:150px;color:var(--shallow)">Method · 2 · Student</div>
+        <div id="bt" class="abs serif" style="left:92px;top:198px;font-size:76px;width:600px">A small model<br><span class="it" style="color:var(--shallow)">does the work.</span></div>
+        <div id="bb" class="abs body" style="left:96px;top:386px;width:520px">YOLO26n-seg draws a mask for every item, across 7 litter classes, on a drone tile it never saw in training.</div>
+        <div id="bf" class="frame" style="left:772px;top:84px;width:600px;height:600px"><img id="bi" src="/reports/slides/assets/hero_tile_masks.jpg"></div>
+      </div>`);
+  },
+  render(t) {
+    $("bg").style.transform = `translate(${-t * 4}px,${t * 2}px)`;
+    const sw = inout(prog(t, 4.9, .6));                     // beat A -> beat B
+    $("A").style.opacity = 1 - sw; $("B").style.opacity = sw;
+    rise($("ak"), t, .1); rise($("at"), t, .25, .8); rise($("ab"), t, .7); rise($("al"), t, 1.2);
+    fade($("af"), t, .0, .7);
+    $("ai").style.transform = `scale(${lerp(1.04, 1.16, prog(t, 0, 5.6))}) translate(${lerp(10, -14, prog(t, 0, 5.6))}px,${lerp(6, -6, prog(t, 0, 5.6))}px)`;
+    const tb = t - 4.9;
+    rise($("bk"), tb, .2); rise($("bt"), tb, .35, .8); rise($("bb"), tb, .8);
+    $("bi").style.transform = `scale(${lerp(1.03, 1.15, prog(tb, 0, 5.5))}) translate(${lerp(-8, 10, prog(tb, 0, 5.5))}px,${lerp(8, -4, prog(tb, 0, 5.5))}px)`;
+  },
+};
+
+// 22-25 s  Lead-in to the live phone clip.
+SCENES.live_intro = {
+  dur: 3.0,
+  async build() {
+    html(`<div class="bg" id="bg"></div>
+      <div id="k" class="abs hud" style="left:96px;top:270px;color:var(--shallow)">Field test · live</div>
+      <div id="t" class="abs serif" style="left:92px;top:318px;font-size:92px">Now, on a <span class="it" style="color:var(--shallow)">real phone.</span></div>
+      <div id="b" class="abs body" style="left:96px;top:438px;width:700px">Camera, model and masks: all on the device.</div>
+      <div id="ph" class="abs" style="left:1060px;top:150px;width:250px;height:510px;border-radius:40px;border:3px solid rgba(233,242,238,.75);background:linear-gradient(170deg,rgba(18,122,122,.22),rgba(2,16,21,.6))">
+        <div class="abs" style="left:96px;top:14px;width:58px;height:8px;border-radius:4px;background:rgba(233,242,238,.5)"></div>
+        <div id="scan" class="abs" style="left:18px;right:18px;height:3px;background:linear-gradient(90deg,transparent,var(--shallow),transparent)"></div>
+        <div class="abs" style="left:70px;top:205px;width:110px;height:70px">${EYE}</div>
+        <div id="rec" class="abs hud" style="left:0;right:0;bottom:36px;text-align:center;color:var(--foam)"><span class="dot" style="background:#ff4d4d;margin-right:10px"></span>Live</div>
+      </div>`);
+  },
+  render(t) {
+    $("bg").style.transform = `translate(${-t * 5}px,0)`;
+    rise($("k"), t, .1); rise($("t"), t, .25, .8); rise($("b"), t, .75);
+    const p = out3(prog(t, .2, .9)); $("ph").style.opacity = p; $("ph").style.transform = `translateY(${(1 - p) * 40}px) rotate(${lerp(4, 0, p)}deg)`;
+    $("scan").style.top = `${40 + ((t * 260) % 420)}px`;
+    $("rec").style.opacity = .55 + .45 * Math.abs(Math.cos(t * 3));
+  },
+};
+
+// 30-32 s  Freeze-frame of the live clip (frame 54 = source 14.8 s, all labels Plastic), slow push-in on the camera view. No text: the lower third covers it.
+SCENES.live_freeze = {
+  dur: 3.2,
+  async build() { html(`<img id="im" src="live_freeze.png" class="abs" style="left:0;top:0;width:1440px;height:810px;transform-origin:21% 38%">`); },
+  render(t) { $("im").style.transform = `scale(${lerp(1.0, 1.10, inout(prog(t, 0, this.dur)))})`; },
+};
+
+// Lower third over the live clip and the freeze (transparent PNGs).
+SCENES.live_lower = {
+  dur: 8.2, alpha: true,
+  async build() {
+    html(`<div id="lt" class="abs glass" style="left:44px;top:640px;height:120px;padding:0 40px 0 34px;display:flex;align-items:center;gap:26px;border-radius:24px;background:linear-gradient(160deg,rgba(10,52,64,.92),rgba(2,16,21,.92));border-color:rgba(79,209,197,.35)">
+        <div style="width:4px;height:70px;border-radius:2px;background:linear-gradient(var(--shallow),var(--leaf))"></div>
+        <div>
+          <div class="hud" style="color:var(--shallow);display:flex;align-items:center"><span id="rd" class="dot" style="background:#ff4d4d;margin-right:12px"></span>Live capture</div>
+          <div style="font-size:36px;margin-top:8px;white-space:nowrap">Live on a Redmi Note 10 5G, no internet</div>
+        </div>
+      </div>`);
+  },
+  render(t) {
+    const p = out3(prog(t, .15, .55));
+    $("lt").style.opacity = p * (1 - prog(t, this.dur - .35, .35));
+    $("lt").style.transform = `translateX(${(1 - p) * -60}px)`;
+    $("rd").style.opacity = .5 + .5 * Math.abs(Math.cos(t * 3));
+  },
+};
+
+// 32-47 s  The simulated mission, recorded from the console (uav_frames, 4-5 fps), played at 5x.
+SCENES.uav = {
+  dur: 15.4,
+  async build() {
+    this.idx = await (await fetch("uav_index.json")).json();
+    // main view: 3D view + drone camera + litter map (page x 384..1036, y 0..810); telemetry card (x 1049..1408, y 452..810)
+    const k = .95, k2 = 1.06;
+    html(`<div class="bg" id="bg"></div>
+      <div id="mv" class="frame" style="left:44px;top:21px;width:${652 * k}px;height:${808 * k}px;border-radius:20px">
+        <img id="m" class="abs" style="width:${1440 * k}px;height:${810 * k}px;left:${-384 * k}px;top:${-1 * k}px;object-fit:fill">
+      </div>
+      <div id="tv" class="frame" style="left:722px;top:${810 - 21 - 356 * k2}px;width:${358 * k2}px;height:${356 * k2}px;border-radius:20px">
+        <img id="tm" class="abs" style="width:${1440 * k2}px;height:${810 * k2}px;left:${-1049 * k2}px;top:${-453 * k2}px;object-fit:fill">
+      </div>
+      <div id="pl" class="abs pill" style="left:722px;top:52px;background:rgba(233,214,166,.12);color:var(--sand);border:1px solid rgba(233,214,166,.5)">Simulated mission</div>
+      <div id="t" class="abs serif" style="left:720px;top:112px;font-size:58px;width:690px">Simulated survey mission,<br><span class="it" style="color:var(--shallow)">real model in the loop</span></div>
+      <div id="b" class="abs body" style="left:722px;top:250px;width:660px;font-size:25px">A virtual drone flies the plan. Every camera tile goes to the onboard board, the real model segments it, and the litter map fills in.</div>
+      <div id="h" class="abs" style="left:1130px;top:${810 - 21 - 356 * k2}px;width:270px">
+        <div class="hud" style="color:var(--shallow)">Playback</div>
+        <div class="serif" style="font-size:64px;margin-top:6px">5×</div>
+        <div class="hud" style="margin-top:28px;line-height:1.45">Recorded from the CoastEye console</div>
+      </div>`);
+    this.m = $("m"); this.tm = $("tm");
+  },
+  frameAt(ms) { let lo = 0, hi = this.idx.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (this.idx[mid][1] <= ms) lo = mid; else hi = mid - 1; } return this.idx[lo][0]; },
+  async render(t) {
+    // capture clock: preflight ~1.2 s, take-off ~4.1 s, landed ~77 s. Show 2.0 s -> 77 s at 5x, then hold.
+    const src = Math.min(2.0 + t * 5, 77.0) * 1000;
+    const f = "../uav_frames/" + this.frameAt(src);
+    if (this.cur !== f) { this.cur = f; this.m.src = f; this.tm.src = f; await Promise.all([this.m.decode(), this.tm.decode()]); }
+    $("bg").style.transform = `translate(${-t * 3}px,0)`;
+    fade($("mv"), t, 0, .5); fade($("tv"), t, .5, .6);
+    rise($("pl"), t, .2); rise($("t"), t, .35, .8); rise($("b"), t, .9); rise($("h"), t, 1.3);
+  },
+};
+
+// 47-55 s  The numbers (only those of the brief; sources in README.md).
+SCENES.numbers = {
+  dur: 8.4,
+  async build() {
+    const W = 302, G = 22, X0 = 96;
+    const cells = [
+      // [x, y, w, value, decimals, unit, label, prefix-suffix group]
+      [0, 0, 12.1, 1, "FPS", "frames per second"],
+      [1, 0, 94, 0, "ms", "p95 latency per image"],
+      [2, 0, 3.2, 1, "MB", "model file (INT8)"],
+      [3, 0, 65, 0, "MB", "peak RAM"],
+      [0, 1, .621, 3, "± 0.011", "mIoU · 3 seeds"],
+      [1, 1, null, 0, "", "no measurable accuracy lost after INT8", "INT8"],
+      [2, 1, .83, 2, "", "F1 · litter found and mapped"],
+      [3, 1, .42, 2, "m", "mean geolocation error"],
+    ];
+    this.cells = cells;
+    let h = `<div class="bg" id="bg"></div>
+      <div id="k" class="abs hud" style="left:${X0}px;top:58px;color:var(--shallow)">Results</div>
+      <div id="t" class="abs serif" style="left:${X0 - 4}px;top:96px;font-size:66px">The numbers.</div>
+      <div id="g1" class="abs hud" style="left:${X0}px;top:214px">On the phone · Redmi Note 10 5G · LiteRT INT8 benchmark</div>
+      <div id="g2" class="abs hud" style="left:${X0}px;top:512px">Accuracy · clean test set</div>
+      <div id="g3" class="abs hud" style="left:${X0 + 2 * (W + G)}px;top:512px;color:var(--sand)">Simulated mission</div>`;
+    cells.forEach(([c, r, v, d, u, l, txt], i) => {
+      h += `<div id="c${i}" class="cell glass" style="left:${X0 + c * (W + G)}px;top:${r ? 556 : 258}px;width:${W}px;height:212px">
+        <div class="v"><span id="v${i}">${txt ?? ""}</span><span class="u">${u}</span></div><div class="l">${l}</div></div>`;
+    });
+    html(h);
+  },
+  render(t) {
+    $("bg").style.transform = `translate(${-t * 4}px,0)`;
+    rise($("k"), t, .05); rise($("t"), t, .2, .8);
+    fade($("g1"), t, .5); fade($("g2"), t, 1.6); fade($("g3"), t, 2.0);
+    this.cells.forEach(([c, r, v, d], i) => {
+      const a = (r ? 1.7 : .6) + c * .14;
+      rise($(`c${i}`), t, a, .6, 24);
+      if (v !== null) $(`v${i}`).textContent = (v * out3(prog(t, a, 1.1))).toFixed(d);
+    });
+  },
+};
+
+// 55-60 s  End card.
+SCENES.end = {
+  dur: 5.2,
+  async build() {
+    html(`<div class="bg" id="bg"></div>
+      <div id="eye" class="abs" style="left:620px;top:150px;width:200px;height:128px">${EYE}</div>
+      <div id="wm" class="abs serif" style="left:0;right:0;top:300px;text-align:center;font-size:132px">Coast<span style="color:var(--shallow)">Eye</span></div>
+      <div id="tg" class="abs hud" style="left:0;right:0;top:456px;text-align:center;font-size:23px">Beach litter, mapped from the sky, computed on a phone</div>
+      <div id="tm" class="abs" style="left:0;right:0;top:540px;text-align:center;font-size:40px;color:var(--foam)">Team <span class="serif it" style="font-size:52px;color:var(--sand)">Karaxis</span></div>
+      <div id="cr" class="abs hud" style="left:0;right:0;bottom:44px;text-align:center;font-size:22px;letter-spacing:.08em;color:rgba(159,184,182,.8)">Greenathon 1.0 · drone imagery: TUN-MED-MAR-UAV-LITTER (CC BY-NC 4.0)</div>`);
+  },
+  render(t) {
+    $("bg").style.transform = `translate(${-t * 3}px,0)`;
+    const p = out3(prog(t, .1, .9));
+    $("eye").style.opacity = p; $("eye").style.transform = `scale(${lerp(.85, 1, p)})`;
+    rise($("wm"), t, .35, .9); rise($("tg"), t, .9); rise($("tm"), t, 1.3); fade($("cr"), t, 1.8);
+  },
+};
+
+// ---- boot ---------------------------------------------------------------------------------------------------------
+const scene = SCENES[NAME];
+if (scene.alpha) { document.documentElement.classList.add("alpha"); document.body.classList.add("alpha"); }
+window.DUR = scene.dur;
+window.ready = (async () => {
+  await scene.build();
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+  await scene.render(0);
+  return scene.dur;
+})();
+window.render = async (t) => { await scene.render(t); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); };
+</script>
+</body>
+</html>
