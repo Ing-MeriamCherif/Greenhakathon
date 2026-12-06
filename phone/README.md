@@ -77,7 +77,7 @@ Official measurement (benchmark tool, 300 runs, 640×640, all apps closed, phone
 | FPS (INT8, CPU 4 threads) | **12.0** (avg 83 ms) | ≥ 10 → 6/6 |
 | Latency p95 | **96–98 ms** | < 150 → 4/4 |
 | Peak RAM / size | 65 MB / 3.2 MB | |
-| Power (battery %, screen on; measured on the base COCO model `yolo26n-seg` INT8) | 2.88 W · 0.25 J/image · 3.96 FPS/W | estimate, USB wattmeter on the day |
+| Power (battery %, screen on, 22 min, final model INT8) | 2.95 W · 0.25 J/image · 4.0 FPS/W | estimate (base model: 2.88 W, same) |
 | mAP lost by INT8 (mask mAP50-95, clean test, 803 img) | 0 pts (0.537 `.pt` → 0.546 INT8) | |
 
 - MIUI "Performance" battery mode changes nothing (12.0 vs 11.9 FPS). **Closing every other app matters**: CoastEye
@@ -97,7 +97,7 @@ Official measurement (benchmark tool, 300 runs, 640×640, all apps closed, phone
 | W8A32 CPU | 3.1 | 0.546 | 146 / 164 | 6.9 | 87 | 0.42 (est.) |
 | FP32 CPU | 10.7 | 0.543 | 175 / 191 | 5.7 | – | 0.51 (est.) |
 
-INT8 on the CPU wins on every axis. Power was measured once (2.88 W, base model INT8 CPU); J/image = 2.88 W × each latency.
+INT8 on the CPU wins on every axis. Power measured for INT8 CPU (2.95 W, final model); for the others J/image = 2.95 W × latency.
 Differences of 0.003 mAP are noise. NNAPI offers no accelerator on this phone (`nnapi-reference` only).
 
 ### CoastEye app (`app/`): from 6 to ~9 FPS

@@ -232,29 +232,31 @@ Model: YOLO26n-seg, 7 classes, 3.09 M params, 10.4 GFLOPs.
 | Peak RAM | 65 MB | 65 MB | |
 | Model size | 3.2 MB | |
 | Thermal status during runs | 0 (no throttling), fast cores at full 2.2 GHz, 32 °C | 0 | |
-| Power, battery method (23 min run, screen on, unplugged) | – | – | estimate, see below; USB wattmeter at the slot |
+| Power, battery method (22 min run, screen on, unplugged) | **2.95 W · 0.25 J/image · 4.0 FPS/W** | – | estimate (±15–20%), see below |
 
-- **Power (estimate, ±15–20%): 2.88 W → 0.25 J/image, 3.96 FPS/W**, measured on the base COCO model `yolo26n-seg` INT8 (80 classes, same network, 11.4 FPS), before the trained models were exported.
-  Method: battery level drop × capacity (4,872 mAh learned) × voltage, over 1,154 s between two battery steps of a 1,372 s run.
+- **Power (estimate, ±15–20%), final model INT8: 2.95 W → 0.25 J/image, 4.0 FPS/W.**
+  22 min of non-stop inference (15,000 images, 11.8 FPS average, so no sustained throttling), phone unplugged, screen on.
+  Method: battery level drop × capacity (4,878 mAh learned) × mean voltage (3.84 V), over 916 s between the first and last of 5 battery steps.
+  File: `phone/results/energy_final_int8_cpu4t.json`. The base COCO model gave the same (2.88 W, 0.25 J/image), so the method repeats.
 - MIUI "Performance" mode changes nothing (12.0 vs 11.9 FPS). Closing the other apps matters (an app in the background: 83 → ~116 ms).
 - **Heat and charging slow the phone:** after 3 h of tests, on charge, 36 °C, the fast cores were capped at 1.1–1.8 GHz instead of 2.2 and the same benchmark took 111 ms. Measure on a cool, unplugged phone.
 
 ### Accuracy – latency – energy curve (final model)
 `phone/results/pareto_final.png` (and `pareto_abl.png` for the ablation model, same conclusions). Latency measured on the phone (cool, 2.2 GHz, 300 runs on CPU, 100 on GPU); mAP on the clean test (Ultralytics).
 
-| Variant | Size | mask mAP50-95 | mean / p95 latency | FPS | Peak RAM | J/image (2.88 W × latency) |
+| Variant | Size | mask mAP50-95 | mean / p95 latency | FPS | Peak RAM | J/image (2.95 W × latency) |
 |---|---|---|---|---|---|---|
-| **INT8 CPU** | 3.2 MB | 0.549 | **82 / 94 ms** | **12.1** | **65 MB** | **0.24** |
-| FP32 GPU | 10.7 MB | 0.552 | 138 / 142 ms | 7.2 | 158 MB | 0.40 |
-| W8A32 GPU | 3.1 MB | 0.548 | 139 / 142 ms | 7.2 | 153 MB | 0.40 |
-| W8A32 CPU | 3.1 MB | 0.548 | 145 / 165 ms | 6.9 | 87 MB | 0.42 |
-| INT8 GPU | 3.2 MB | 0.549 | 155 / 160 ms | 6.4 | 157 MB | 0.45 |
-| FP32 CPU | 10.7 MB | 0.552 | 180 / 185 ms | 5.6 | 96 MB | 0.52 |
+| **INT8 CPU** | 3.2 MB | 0.549 | **82 / 94 ms** | **12.1** | **65 MB** | **0.24** (measured) |
+| FP32 GPU | 10.7 MB | 0.552 | 138 / 142 ms | 7.2 | 158 MB | 0.41 |
+| W8A32 GPU | 3.1 MB | 0.548 | 139 / 142 ms | 7.2 | 153 MB | 0.41 |
+| W8A32 CPU | 3.1 MB | 0.548 | 145 / 165 ms | 6.9 | 87 MB | 0.43 |
+| INT8 GPU | 3.2 MB | 0.549 | 155 / 160 ms | 6.4 | 157 MB | 0.46 |
+| FP32 CPU | 10.7 MB | 0.552 | 180 / 185 ms | 5.6 | 96 MB | 0.53 |
 
 - **INT8 on the CPU is best on every axis**: the same accuracy within noise (FP32 is +0.003, below the seed std), 1.7× faster than any other variant, least memory, least energy. It is the only variant above 10 FPS.
 - The phone GPU is slower than the CPU for this small model.
 - The phone has no usable AI accelerator for apps: Android's NNAPI only offers its CPU reference.
-- Energy per image: power measured once (2.88 W, base model INT8 CPU), × each variant's latency. Only the wattmeter can give the power of each variant.
+- Energy per image: power measured for INT8 CPU (2.95 W), × each variant's latency for the others. Only a wattmeter can give the power of each variant.
 
 ### CoastEye: live app on the phone
 The camera, the model, the masks and the counts per class all run on the phone, offline. A PC on the same Wi-Fi can watch at `http://<phone-ip>:8080`. Code: `phone/app/`.

@@ -1,0 +1,84 @@
+COMMANDES P5 - TELEPHONE (a copier-coller une par une dans un terminal)
+=====================================================================
+
+TOUJOURS COMMENCER PAR CELLE-CI (aller dans le bon dossier) :
+
+cd ~/Greenhakathon/phone
+
+Verifier qu'on est au bon endroit (doit afficher /home/yuma/Greenhakathon/phone) :
+
+pwd
+
+
+1) CONNECTER LE TELEPHONE
+-------------------------
+Verifier la connexion (doit afficher UNE ligne qui finit par "device") :
+
+tools/platform-tools/adb devices
+
+Si rien ne s'affiche ou "offline" (Wi-Fi) :
+
+tools/platform-tools/adb connect 172.20.10.6:5555
+
+Si DEUX lignes s'affichent (USB + Wi-Fi), en garder une seule :
+
+tools/platform-tools/adb disconnect
+
+Passer du cable USB au Wi-Fi (cable USB branche au laptop, puis debrancher apres) :
+
+tools/platform-tools/adb tcpip 5555
+tools/platform-tools/adb connect 172.20.10.6:5555
+
+(L'IP du telephone : Parametres > A propos du telephone > Etat > Adresse IP)
+
+
+2) MESURE OFFICIELLE (vitesse, latence, RAM, taille, temperature) - environ 1 min
+----------------------------------------------------------------------------------
+Avant : fermer toutes les applis sur le telephone (y compris CoastEye).
+
+python3 phone_bench.py models/final_int8.tflite --threads 4
+
+Voir le fichier de preuve :
+
+cat results/final_int8_cpu4t.json
+
+
+3) ENERGIE SANS WATTMETRE (batterie) - environ 23 min, a faire AVANT le creneau
+--------------------------------------------------------------------------------
+Avant : telephone DEBRANCHE, deverrouille, Veille = Jamais, toutes les applis fermees,
+        connecte en Wi-Fi (172.20.10.6:5555). Ne pas toucher le telephone pendant la mesure.
+
+python3 energy_long.py models/final_int8.tflite --serial 172.20.10.6:5555
+
+Voir le resultat :
+
+cat results/energy_final_int8_cpu4t.json
+
+Si le message "The screen is off" apparait : deverrouiller, verifier Veille = Jamais, relancer.
+
+
+4) ENERGIE AVEC WATTMETRE (si on en trouve un)
+----------------------------------------------
+Telephone branche au chargeur A TRAVERS le wattmetre, connexion Wi-Fi.
+Lancer la mesure, noter les W pendant les 15 premieres secondes (repos),
+puis les W pendant le calcul. Relancer avec les deux valeurs (remplacer 1.2 et 3.4) :
+
+python3 phone_bench.py models/final_int8.tflite --threads 4 --watts-idle 1.2 --watts-load 3.4
+
+
+5) DEMO
+-------
+Sur le telephone : ouvrir CoastEye > "Images drone" (fleche pour changer d'image) puis "Camera".
+Sur le laptop, ouvrir dans le navigateur :
+
+http://172.20.10.6:8080
+
+
+CHIFFRES A RETENIR (modele final, INT8, CPU 4 threads, 640x640)
+----------------------------------------------------------------
+- 12,1 FPS, latence p95 94 ms (telephone froid, debranche)
+- RAM 65 Mo, modele 3,2 Mo
+- Aucune perte de precision : mask mAP50-95 0,549 (INT8) vs 0,546 (.pt)
+- Appli complete (camera + masques + serveur web) : environ 9-10 FPS
+- Energie (batterie, 22 min, sans wattmetre) : 2,95 W, 0,25 J/image, 4,0 FPS/W (estimation +/-15-20 %)
+- Telephone 8 a 16 fois plus rapide que le Raspberry Pi 3B+

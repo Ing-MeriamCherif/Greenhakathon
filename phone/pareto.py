@@ -32,7 +32,10 @@ for f in sorted(glob.glob(str(R / "quant_loss*.json"))):
         acc[Path(row["model"]).stem] = row
 
 power_w, power_src = None, "none"
-for f in sorted(glob.glob(str(R / "energy_*int8*cpu*.json"))):
+# prefer the power measured on this model (energy_<prefix>_int8_cpu*.json), else any INT8 CPU measurement
+_ef = sorted(glob.glob(str(R / "energy_*int8*cpu*.json")))
+_ef = [f for f in _ef if f not in glob.glob(str(R / f"energy_{PREFIX}_*"))] + sorted(glob.glob(str(R / f"energy_{PREFIX}_int8*cpu*.json")))
+for f in _ef:
     e = json.load(open(f))
     if e.get("power_w_learned_capacity") and e.get("asleep_samples", 1) == 0:
         power_w, power_src = e["power_w_learned_capacity"], f"{Path(f).name} (battery %, screen on)"

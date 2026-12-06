@@ -1,0 +1,3378 @@
+{
+ "model": "final_int8.tflite",
+ "backend": "cpu4t",
+ "runs": 15000,
+ "seconds": 1329,
+ "screen": "on, brightness 3",
+ "asleep_samples": 0,
+ "images": 15000,
+ "fps": 11.8,
+ "level_start": 60,
+ "level_end": 55,
+ "steps": [
+  [
+   206.8,
+   59
+  ],
+  [
+   427.3,
+   58
+  ],
+  [
+   655.5,
+   57
+  ],
+  [
+   890.5,
+   56
+  ],
+  [
+   1122.4,
+   55
+  ]
+ ],
+ "capacity_learned_mah": 4878,
+ "capacity_counter_mah": 2851,
+ "method": "battery % steps (estimate)",
+ "power_w_learned_capacity": 2.948,
+ "j_per_image_learned_capacity": 0.2499,
+ "fps_per_w_learned_capacity": 4.0,
+ "power_w_counter_capacity": 1.723,
+ "j_per_image_counter_capacity": 0.146,
+ "fps_per_w_counter_capacity": 6.85,
+ "window_s": 916,
+ "percent_used": 4,
+ "mean_voltage_v": 3.843,
+ "samples": [
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3947,
+   "temperature": 288,
+   "t": 5.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3947,
+   "temperature": 288,
+   "t": 9.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3947,
+   "temperature": 288,
+   "t": 12.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3947,
+   "temperature": 288,
+   "t": 16.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3947,
+   "temperature": 288,
+   "t": 19.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3947,
+   "temperature": 288,
+   "t": 23.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3947,
+   "temperature": 288,
+   "t": 26.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3947,
+   "temperature": 288,
+   "t": 30.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3947,
+   "temperature": 288,
+   "t": 34.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 37.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 41.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 44.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 47.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 51.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 54.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 58.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 61.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 64.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 68.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 71.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 75.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3875,
+   "temperature": 285,
+   "t": 79.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3862,
+   "temperature": 294,
+   "t": 82.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 86.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 90.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 93.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 97.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 100.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 103.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 107.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 110.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 114.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 118.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 122.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 127.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 131.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 135.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 295,
+   "t": 139.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 298,
+   "t": 142.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 298,
+   "t": 146.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 298,
+   "t": 150.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 298,
+   "t": 153.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 298,
+   "t": 157.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 298,
+   "t": 161.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 298,
+   "t": 164.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 298,
+   "t": 168.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 298,
+   "t": 172.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 298,
+   "t": 176.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 298,
+   "t": 179.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3890,
+   "temperature": 298,
+   "t": 182.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3883,
+   "temperature": 299,
+   "t": 186.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3883,
+   "temperature": 299,
+   "t": 189.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3883,
+   "temperature": 299,
+   "t": 193.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3883,
+   "temperature": 299,
+   "t": 196.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3883,
+   "temperature": 299,
+   "t": 200.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1710600,
+   "status": 3,
+   "level": 60,
+   "voltage": 3883,
+   "temperature": 299,
+   "t": 203.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 206.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 210.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 213.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 216.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 220.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 224.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 228.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 231.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 234.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 238.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 241.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 245.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 248.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 251.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 255.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 259.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 262.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 265.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 269.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 272.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3872,
+   "temperature": 298,
+   "t": 275.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 279.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 282.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 285.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 289.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 292.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 296.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 299.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 303.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 306.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 310.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 314.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 317.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3854,
+   "temperature": 304,
+   "t": 321.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3862,
+   "temperature": 304,
+   "t": 324.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3862,
+   "temperature": 304,
+   "t": 328.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3862,
+   "temperature": 304,
+   "t": 331.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3862,
+   "temperature": 304,
+   "t": 335.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3862,
+   "temperature": 304,
+   "t": 338.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3862,
+   "temperature": 304,
+   "t": 341.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3862,
+   "temperature": 304,
+   "t": 345.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3862,
+   "temperature": 304,
+   "t": 348.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3862,
+   "temperature": 304,
+   "t": 352.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3862,
+   "temperature": 304,
+   "t": 356.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 359.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 363.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 367.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 370.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 374.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 377.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 381.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 385.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 389.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 392.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 396.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 399.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 403.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 406.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3792,
+   "temperature": 311,
+   "t": 409.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3813,
+   "temperature": 317,
+   "t": 413.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3813,
+   "temperature": 317,
+   "t": 416.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3813,
+   "temperature": 317,
+   "t": 420.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1682090,
+   "status": 3,
+   "level": 59,
+   "voltage": 3813,
+   "temperature": 317,
+   "t": 423.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3831,
+   "temperature": 316,
+   "t": 427.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3831,
+   "temperature": 316,
+   "t": 430.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3831,
+   "temperature": 316,
+   "t": 434.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3831,
+   "temperature": 316,
+   "t": 437.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3831,
+   "temperature": 316,
+   "t": 441.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3831,
+   "temperature": 316,
+   "t": 444.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 447.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 451.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 455.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 458.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 462.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 465.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 469.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 472.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 476.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 479.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 483.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 486.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 490.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 494.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 497.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 501.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 504.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 508.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 511.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 515.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 518.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 522.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 525.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 529.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 532.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3845,
+   "temperature": 316,
+   "t": 536.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 540.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 543.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 546.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 550.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 553.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 559.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 564.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 567.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 571.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 575.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 578.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 582.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 585.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 589.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 593.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 596.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 599.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 603.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 606.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 610.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 613.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 617.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 620.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3859,
+   "temperature": 321,
+   "t": 624.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3849,
+   "temperature": 324,
+   "t": 627.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3849,
+   "temperature": 324,
+   "t": 631.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3849,
+   "temperature": 324,
+   "t": 634.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3849,
+   "temperature": 324,
+   "t": 638.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3849,
+   "temperature": 324,
+   "t": 641.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3849,
+   "temperature": 324,
+   "t": 645.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3849,
+   "temperature": 324,
+   "t": 648.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1653580,
+   "status": 3,
+   "level": 58,
+   "voltage": 3849,
+   "temperature": 324,
+   "t": 652.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 655.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 659.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 662.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 666.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 669.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 673.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 676.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 680.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 683.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 687.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 691.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 694.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 698.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 701.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 705.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 708.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 712.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3849,
+   "temperature": 321,
+   "t": 715.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 326,
+   "t": 719.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 326,
+   "t": 723.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 326,
+   "t": 726.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 326,
+   "t": 730.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 326,
+   "t": 733.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 326,
+   "t": 737.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 330,
+   "t": 741.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 330,
+   "t": 745.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 330,
+   "t": 748.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 330,
+   "t": 752.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 330,
+   "t": 755.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 330,
+   "t": 759.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 330,
+   "t": 762.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 330,
+   "t": 765.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3848,
+   "temperature": 330,
+   "t": 769.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3838,
+   "temperature": 331,
+   "t": 773.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3838,
+   "temperature": 331,
+   "t": 776.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3838,
+   "temperature": 331,
+   "t": 780.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3838,
+   "temperature": 331,
+   "t": 783.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3838,
+   "temperature": 331,
+   "t": 787.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3838,
+   "temperature": 331,
+   "t": 790.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3838,
+   "temperature": 331,
+   "t": 794.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3838,
+   "temperature": 331,
+   "t": 797.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3838,
+   "temperature": 331,
+   "t": 801.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3838,
+   "temperature": 331,
+   "t": 804.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 808.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 811.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 815.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 818.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 822.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 825.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 829.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 832.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 836.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 839.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 842.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 846.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 850.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 853.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 857.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 861.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 864.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 868.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 871.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 876.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 880.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1625070,
+   "status": 3,
+   "level": 57,
+   "voltage": 3840,
+   "temperature": 329,
+   "t": 886.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3818,
+   "temperature": 330,
+   "t": 890.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3818,
+   "temperature": 330,
+   "t": 894.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3818,
+   "temperature": 330,
+   "t": 897.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3818,
+   "temperature": 330,
+   "t": 901.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3818,
+   "temperature": 330,
+   "t": 904.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 908.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 911.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 915.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 918.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 922.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 925.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 928.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 932.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 935.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 939.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 942.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 946.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 949.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 953.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 956.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 960.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 963.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 967.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 970.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 974.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 977.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 980.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 984.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 987.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 991.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 994.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 998.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 1001.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3825,
+   "temperature": 330,
+   "t": 1005.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1008.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1012.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1015.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1019.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1022.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1026.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1029.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1033.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1037.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1041.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1044.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1048.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1051.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1055.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1058.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1061.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1065.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1068.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1072.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1076.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1080.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1084.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1088.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1091.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3853,
+   "temperature": 332,
+   "t": 1094.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3819,
+   "temperature": 335,
+   "t": 1098.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3819,
+   "temperature": 335,
+   "t": 1101.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3819,
+   "temperature": 335,
+   "t": 1104.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3819,
+   "temperature": 335,
+   "t": 1108.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3819,
+   "temperature": 335,
+   "t": 1112.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3819,
+   "temperature": 335,
+   "t": 1115.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1596560,
+   "status": 3,
+   "level": 56,
+   "voltage": 3819,
+   "temperature": 335,
+   "t": 1118.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1122.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1126.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1129.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1133.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1136.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1139.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1143.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1147.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1150.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1153.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1157.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1161.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1164.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1167.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1171.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1174.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1178.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1181.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1185.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1188.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1192.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3829,
+   "temperature": 336,
+   "t": 1195.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3821,
+   "temperature": 336,
+   "t": 1199.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3821,
+   "temperature": 336,
+   "t": 1202.6,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3821,
+   "temperature": 336,
+   "t": 1205.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3821,
+   "temperature": 336,
+   "t": 1209.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3821,
+   "temperature": 336,
+   "t": 1212.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3821,
+   "temperature": 336,
+   "t": 1216.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3821,
+   "temperature": 336,
+   "t": 1219.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3821,
+   "temperature": 336,
+   "t": 1223.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3821,
+   "temperature": 336,
+   "t": 1226.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3821,
+   "temperature": 336,
+   "t": 1229.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3821,
+   "temperature": 336,
+   "t": 1233.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3821,
+   "temperature": 336,
+   "t": 1236.5,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1239.8,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1243.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1246.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1250.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1253.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1256.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1260.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1264.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1267.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1271.3,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1274.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1278.1,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1281.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1285.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1288.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1292.2,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1295.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1299.9,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3817,
+   "temperature": 337,
+   "t": 1303.4,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3880,
+   "temperature": 336,
+   "t": 1307.0,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3880,
+   "temperature": 337,
+   "t": 1310.7,
+   "awake": true
+  },
+  {
+   "Charge counter": 1568050,
+   "status": 3,
+   "level": 55,
+   "voltage": 3880,
+   "temperature": 337,
+   "t": 1314.3,
+   "awake": true
+  }
+ ]
+}
