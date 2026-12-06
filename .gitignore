@@ -94,3 +94,6 @@ p3/results_ft/
 # ---- Local exports and deploy builds (rebuild with p5/export.py) ----
 data/p5_standin/
 data/deploy/
+
+# ---- Final model weights shared with the team (P3 final, seed 0; a .pt saved under the name best.zip) ----
+!p3/best.zip
