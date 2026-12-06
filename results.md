@@ -12,6 +12,8 @@ Main metric: **mask mAP50-95 on our clean test** (803 tiles that share no source
 | Ablation: no balancing | 1 (seed 0) | 0.537 | 0.688 | — |
 | P2 baseline: + copy-paste balancing | 3 | **0.552 ± 0.007** (seed 0: 0.560) | 0.702 ± 0.012 | **+2.2 pts** (seed 0 vs seed 0) |
 | P3: + SAM 2 refined labels | 3 | 0.526 ± 0.006 | 0.709 ± 0.006 | −2.5 pts mAP50-95 · +0.8 pts mAP50 |
+| P3 final: SAM 2 pre-training → 20-epoch fine-tune on annotator masks | 3 | **0.554 ± 0.012** | **0.710 ± 0.015** | **+0.2 pts** mAP50-95 · +0.8 mAP50 · **+3.0 mIoU** (vs P2) |
+| Control: P2 + same 20 epochs, no SAM 2 | 3 | 0.540 ± 0.009 | 0.691 ± 0.012 | −1.2 pts vs P2 · **P3 final − control = +1.4 mAP50-95, +1.9 mAP50, +3.3 mIoU** |
 
 ---
 
@@ -74,6 +76,41 @@ Files: `p3/ablation-results/unzipped/`
   - Its outlines follow SAM 2's style, which is tighter than the annotators' outlines, so the strict IoU thresholds (0.75–0.95) of mAP50-95 penalise them against annotator-drawn test masks.
   - The drop is largest on the official test (−5.6 pts), whose masks are the annotators' exact style.
   - So replacing the labels everywhere is a **label-style shift**, not a gain. That is a real, explainable result for the report.
+
+### P3 final — SAM 2 pre-training, then fine-tuning on the annotator masks (Dec 6)
+**Setup:** each P3 seed is fine-tuned for 20 epochs on the original annotator masks (mosaic off for the last 10; `warmup_epochs=1, warmup_bias_lr=0.0`, otherwise defaults). Files: `p3/results_ft/`
+
+| Mean of 3 seeds | P2 | P3 (SAM 2 only) | **P3 final** | P3 final − P2 |
+|---|---|---|---|---|
+| Clean test mask mAP50-95 | 0.552 ± 0.007 | 0.526 | **0.554 ± 0.012** | +0.2 (within noise) |
+| Clean test mask mAP50 | 0.702 ± 0.012 | 0.709 | **0.710 ± 0.015** | +0.8 |
+| Clean test mIoU (conf 0.25) | 0.591 ± 0.011 | 0.595 | **0.621 ± 0.011** | **+3.0** |
+| Val mask mAP50-95 | 0.604 ± 0.005 | 0.579 | 0.604 ± 0.004 | 0.0 |
+| Official test mask mAP50-95 | 0.721 ± 0.002 | 0.665 | 0.722 ± 0.004 | +0.1 |
+
+- Per seed (clean test mAP50-95): 0.546 / 0.548 / **0.568**. Seed 2 is the best run of the whole project, but the final model is chosen on **val** (no peeking at the test).
+- **What it tells us:**
+  - The fine-tuning recovers the annotators' outline style: −2.5 → +0.2 pts.
+  - It keeps SAM 2's gain in recognition (mAP50 +0.8) and in pixel overlap (**mIoU +3.0 pts, about 3 std**).
+  - On mAP50-95, the gain over P2 is within the noise.
+
+### Control — P2 + the same 20 epochs, without SAM 2 (Dec 6)
+Files: `p2/results_ft_control/`
+
+| Mean of 3 seeds | P2 | Control (P2 + 20 ep) | P3 final (SAM 2 + 20 ep) | **SAM 2 effect** (P3 final − control) |
+|---|---|---|---|---|
+| Clean test mask mAP50-95 | 0.552 | 0.540 ± 0.009 | **0.554 ± 0.012** | **+1.4** |
+| Clean test mask mAP50 | 0.702 | 0.691 ± 0.012 | **0.710 ± 0.015** | **+1.9** |
+| Clean test mIoU | 0.591 | 0.588 ± 0.017 | **0.621 ± 0.011** | **+3.3** |
+| Val mask mAP50-95 | 0.604 | 0.603 | 0.604 | 0.0 |
+| Official test (leaky) mAP50-95 | 0.721 | **0.730** | 0.722 | −0.8 |
+
+- **What it tells us:**
+  - The 20 extra epochs **without SAM 2 make the model worse on unseen images** (−1.2 on the clean test) and **better on the leaky official test** (+0.9). That is overfitting: the model memorises the training photos, and the official test shares those photos.
+  - **With SAM 2 first, the same 20 epochs do not overfit:** +1.4 mAP50-95 and +3.3 mIoU over the control. SAM 2's masks act as a regulariser and transfer to unseen images.
+  - **So the gain from SAM 2, at equal training budget, is +1.4 pts mAP50-95 (+1.9 mAP50, +3.3 mIoU).**
+  - Per class (clean test mAP50-95, P3 final vs control): Metal +4.2, Glass +1.8, Fabrics +1.7, Wood +1.6, Other +1.1; Cardboard and Plastic about equal.
+- **Final model:** P3 final. The seed is chosen on **val**, so seed 0 (val 0.6085; clean test 0.546, mIoU 0.609). Seed 2 has the best test score (0.568), but picking it would mean choosing on the test.
 
 ## P5 — On the Raspberry Pi 3B+ (first measurement, Dec 5)
 **Setup:** a **1-epoch test model**, not the final one, so the speed and memory numbers are valid but the accuracy is not. 640 px, full pipeline including masks, 15 runs.
