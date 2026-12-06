@@ -18,6 +18,7 @@ WORK    = Path(os.environ.get("WORK", "/kaggle/working")); WORK.mkdir(parents=Tr
 ROOT    = Path(os.environ.get("DATA_ROOT", "/kaggle/input"))
 TAG     = os.environ.get("TAG", "p2_baseline")
 INIT_FROM = os.environ.get("INIT_FROM", "")   # fine-tuning: start each seed from <INIT_FROM>/yolo26n-seg_seed<N>/weights/best.pt
+TRAIN_ARGS = os.environ.get("TRAIN_ARGS", "")  # extra Ultralytics train arguments, e.g. "warmup_bias_lr=0.0, warmup_epochs=1"
 
 # --- 1. find the dataset (litter_p1/data.yaml) wherever Kaggle mounted it
 #     (skip working copies saved in an attached notebook output, e.g. data_p3_sam/: their images are dead symlinks
@@ -77,8 +78,8 @@ gpus = torch.cuda.device_count()
 env = {"python": platform.python_version(), "torch": torch.__version__, "cuda": torch.version.cuda,
        "ultralytics": ultralytics.__version__, "gpus": [torch.cuda.get_device_name(i) for i in range(gpus)],
        "model": MODEL, "seeds": SEEDS, "epochs": EPOCHS, "imgsz": IMGSZ, "batch": BATCH, "patience": PATIENCE,
-       "fraction": FRACTION, "data": str(DATA), "labels_override": LABELS or None, "no_copy_paste": NO_CP, "init_from": INIT_FROM or None,
-       "other_settings": "Ultralytics defaults (no change)"}
+       "fraction": FRACTION, "data": str(DATA), "labels_override": LABELS or None, "no_copy_paste": NO_CP, "init_from": INIT_FROM or None, "train_args": TRAIN_ARGS or None,
+       "other_settings": "Ultralytics defaults (no change)" + (f" except {TRAIN_ARGS}" if TRAIN_ARGS else "")}
 json.dump(env, open(WORK / f"{TAG}_env.json", "w"), indent=1); print(json.dumps(env, indent=1))
 if gpus == 0 and os.environ.get("ALLOW_CPU") != "1":
     raise SystemExit("NO GPU: Session options -> Accelerator -> GPU T4 x2, then run again.")
@@ -101,11 +102,12 @@ if INIT_FROM:
 
 def cmd(seed, dev):
     name = f"{Path(MODEL).stem}_seed{seed}"
+    extra = f", {TRAIN_ARGS}" if TRAIN_ARGS else ""
     return name, [sys.executable, "-c", (
         "from ultralytics import YOLO;"
         f"YOLO({INIT.get(seed, MODEL)!r}).train(data={str(DATA)!r}, epochs={EPOCHS}, imgsz={IMGSZ}, batch={BATCH}, seed={seed},"
         f" deterministic=True, patience={PATIENCE}, fraction={FRACTION}, device={dev!r}, workers=4,"
-        f" project={str(WORK / TAG)!r}, name={name!r}, exist_ok=True, plots=True)")]
+        f" project={str(WORK / TAG)!r}, name={name!r}, exist_ok=True, plots=True{extra})")]
 
 queue = list(SEEDS); running = {}; t0 = time.time()
 slots = [0] if gpus <= 1 else list(range(gpus))
