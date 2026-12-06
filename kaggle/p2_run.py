@@ -17,6 +17,7 @@ FRACTION = float(os.environ.get("FRACTION", 1.0))           # <1 only for a quic
 WORK    = Path(os.environ.get("WORK", "/kaggle/working")); WORK.mkdir(parents=True, exist_ok=True)
 ROOT    = Path(os.environ.get("DATA_ROOT", "/kaggle/input"))
 TAG     = os.environ.get("TAG", "p2_baseline")
+INIT_FROM = os.environ.get("INIT_FROM", "")   # fine-tuning: start each seed from <INIT_FROM>/yolo26n-seg_seed<N>/weights/best.pt
 
 # --- 1. find the dataset (litter_p1/data.yaml) wherever Kaggle mounted it
 #     (skip working copies saved in an attached notebook output, e.g. data_p3_sam/: their images are dead symlinks
@@ -76,17 +77,33 @@ gpus = torch.cuda.device_count()
 env = {"python": platform.python_version(), "torch": torch.__version__, "cuda": torch.version.cuda,
        "ultralytics": ultralytics.__version__, "gpus": [torch.cuda.get_device_name(i) for i in range(gpus)],
        "model": MODEL, "seeds": SEEDS, "epochs": EPOCHS, "imgsz": IMGSZ, "batch": BATCH, "patience": PATIENCE,
-       "fraction": FRACTION, "data": str(DATA), "labels_override": LABELS or None, "no_copy_paste": NO_CP, "other_settings": "Ultralytics defaults (no change)"}
+       "fraction": FRACTION, "data": str(DATA), "labels_override": LABELS or None, "no_copy_paste": NO_CP, "init_from": INIT_FROM or None,
+       "other_settings": "Ultralytics defaults (no change)"}
 json.dump(env, open(WORK / f"{TAG}_env.json", "w"), indent=1); print(json.dumps(env, indent=1))
 if gpus == 0 and os.environ.get("ALLOW_CPU") != "1":
     raise SystemExit("NO GPU: Session options -> Accelerator -> GPU T4 x2, then run again.")
 
 # --- 3. one training process per seed, as many at once as there are GPUs
+# --- 2b. (fine-tuning) INIT_FROM: the trained weights of each seed, from an attached notebook output or dataset
+INIT = {}
+if INIT_FROM:
+    found = [p for p in ROOT.rglob("best.pt") if INIT_FROM in p.parts or any(INIT_FROM in q for q in p.parts)]
+    for seed in SEEDS:
+        c = sorted((p for p in found if p.parent.parent.name == f"{Path(MODEL).stem}_seed{seed}"), key=lambda p: len(p.parts))
+        if c: INIT[seed] = str(c[0])
+    print("start weights:", json.dumps(INIT, indent=1))
+    if len(INIT) != len(SEEDS):
+        print("best.pt files seen under", ROOT, ":"); [print("  ", p) for p in sorted(ROOT.rglob("best.pt"))[:40]]
+        raise SystemExit(f"INIT_FROM={INIT_FROM}: missing start weights for seeds {sorted(set(SEEDS) - set(INIT))}. "
+                         f"Attach the {INIT_FROM} notebook output (Add Input -> Your Work -> Notebooks) or the weights zip.")
+    env["init_weights"] = INIT; json.dump(env, open(WORK / f"{TAG}_env.json", "w"), indent=1)
+
+
 def cmd(seed, dev):
     name = f"{Path(MODEL).stem}_seed{seed}"
     return name, [sys.executable, "-c", (
         "from ultralytics import YOLO;"
-        f"YOLO({MODEL!r}).train(data={str(DATA)!r}, epochs={EPOCHS}, imgsz={IMGSZ}, batch={BATCH}, seed={seed},"
+        f"YOLO({INIT.get(seed, MODEL)!r}).train(data={str(DATA)!r}, epochs={EPOCHS}, imgsz={IMGSZ}, batch={BATCH}, seed={seed},"
         f" deterministic=True, patience={PATIENCE}, fraction={FRACTION}, device={dev!r}, workers=4,"
         f" project={str(WORK / TAG)!r}, name={name!r}, exist_ok=True, plots=True)")]
 
