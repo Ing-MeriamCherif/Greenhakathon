@@ -1,0 +1,133 @@
+{
+ "predictions": "data/p4/final_val.json",
+ "objects": 8618,
+ "images": 814,
+ "mask": {
+  "mAP50_95": 0.5772,
+  "mAP50": 0.7197,
+  "mAP75": 0.6612,
+  "per_class_mAP50_95": {
+   "litter": null,
+   "Cardboard": 0.5426,
+   "Fabrics": 0.2507,
+   "Glass": 0.808,
+   "Metal": 0.7549,
+   "Other": 0.3473,
+   "Plastic": 0.7595,
+   "Wood": 0.5773
+  }
+ },
+ "box": {
+  "mAP50_95": 0.621,
+  "mAP50": 0.7226,
+  "mAP75": 0.6777,
+  "per_class_mAP50_95": {
+   "litter": null,
+   "Cardboard": 0.5756,
+   "Fabrics": 0.2844,
+   "Glass": 0.8388,
+   "Metal": 0.7912,
+   "Other": 0.4045,
+   "Plastic": 0.7931,
+   "Wood": 0.6591
+  }
+ },
+ "mIoU": {
+  "0.1": {
+   "mIoU": 0.6324,
+   "per_class": {
+    "Cardboard": 0.6238,
+    "Fabrics": 0.3888,
+    "Glass": 0.8782,
+    "Metal": 0.8163,
+    "Other": 0.3048,
+    "Plastic": 0.7788,
+    "Wood": 0.6363
+   }
+  },
+  "0.15": {
+   "mIoU": 0.6371,
+   "per_class": {
+    "Cardboard": 0.6227,
+    "Fabrics": 0.4003,
+    "Glass": 0.8784,
+    "Metal": 0.8166,
+    "Other": 0.306,
+    "Plastic": 0.7826,
+    "Wood": 0.6528
+   }
+  },
+  "0.2": {
+   "mIoU": 0.6446,
+   "per_class": {
+    "Cardboard": 0.622,
+    "Fabrics": 0.4107,
+    "Glass": 0.8783,
+    "Metal": 0.8166,
+    "Other": 0.3347,
+    "Plastic": 0.7769,
+    "Wood": 0.6732
+   }
+  },
+  "0.25": {
+   "mIoU": 0.6518,
+   "per_class": {
+    "Cardboard": 0.622,
+    "Fabrics": 0.4229,
+    "Glass": 0.8782,
+    "Metal": 0.8172,
+    "Other": 0.3592,
+    "Plastic": 0.7772,
+    "Wood": 0.6862
+   }
+  },
+  "0.3": {
+   "mIoU": 0.6539,
+   "per_class": {
+    "Cardboard": 0.6223,
+    "Fabrics": 0.4294,
+    "Glass": 0.8778,
+    "Metal": 0.8172,
+    "Other": 0.3685,
+    "Plastic": 0.7789,
+    "Wood": 0.6834
+   }
+  },
+  "0.35": {
+   "mIoU": 0.6548,
+   "per_class": {
+    "Cardboard": 0.622,
+    "Fabrics": 0.4257,
+    "Glass": 0.8778,
+    "Metal": 0.8172,
+    "Other": 0.3644,
+    "Plastic": 0.7786,
+    "Wood": 0.6979
+   }
+  },
+  "0.4": {
+   "mIoU": 0.6606,
+   "per_class": {
+    "Cardboard": 0.6221,
+    "Fabrics": 0.4341,
+    "Glass": 0.8775,
+    "Metal": 0.8247,
+    "Other": 0.384,
+    "Plastic": 0.7791,
+    "Wood": 0.7026
+   }
+  },
+  "0.5": {
+   "mIoU": 0.6681,
+   "per_class": {
+    "Cardboard": 0.6212,
+    "Fabrics": 0.417,
+    "Glass": 0.8772,
+    "Metal": 0.835,
+    "Other": 0.4291,
+    "Plastic": 0.7799,
+    "Wood": 0.7172
+   }
+  }
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "predictions": "data/p4/p2s0_test_predictions.json",
+ "objects": 12857,
+ "images": 803,
+ "mask": {
+  "mAP50_95": 0.5283,
+  "mAP50": 0.6741,
+  "mAP75": 0.5852,
+  "per_class_mAP50_95": {
+   "litter": null,
+   "Cardboard": 0.3897,
+   "Fabrics": 0.4574,
+   "Glass": 0.8191,
+   "Metal": 0.6444,
+   "Other": 0.285,
+   "Plastic": 0.6157,
+   "Wood": 0.4866
+  }
+ },
+ "box": {
+  "mAP50_95": 0.5702,
+  "mAP50": 0.674,
+  "mAP75": 0.621,
+  "per_class_mAP50_95": {
+   "litter": null,
+   "Cardboard": 0.4048,
+   "Fabrics": 0.4954,
+   "Glass": 0.8416,
+   "Metal": 0.6575,
+   "Other": 0.3357,
+   "Plastic": 0.6601,
+   "Wood": 0.5966
+  }
+ },
+ "mIoU": {
+  "0.25": {
+   "mIoU": 0.5767,
+   "per_class": {
+    "Cardboard": 0.3917,
+    "Fabrics": 0.546,
+    "Glass": 0.8747,
+    "Metal": 0.414,
+    "Other": 0.365,
+    "Plastic": 0.6508,
+    "Wood": 0.7946
+   }
+  }
+ }
+}

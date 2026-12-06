@@ -81,14 +81,21 @@ Your work fits the challenge only partly. The challenge is **litter segmentation
 - Final model: the P3 settings at 80 epochs, 1 seed (for P4 and the Pi).
 - Report: place the method against the state of the art (SAM-based label refinement) and explain why it suits drone images (thin and shiny objects on sand, generous hand outlines).
 
-### P4. Test set (10 pts)
-**Already done**
-- Nothing in the required format yet.
+### ✅ P4. Test set (10 pts) — DONE (Dec 6)
+**Changes made**
+- `p4/yolo_to_coco.py`: COCO ground truth from a YOLO split (Roboflow ids: 0 = dataset, 1..7 = classes).
+- `p4/predict_coco.py`: COCO results with full-resolution RLE masks; `--gt` matches the jury's image and class ids by name.
+- `p4/eval_coco.py`: pycocotools mask/box mAP, per class, and mIoU with a threshold sweep.
+- **Deliverable:** `data/p4/deliverables/Karaxis_predictions.json`.
+  - It covers the official test (1,440 tiles), with its id map.
+  - The clean-test version sits next to it.
+- **Final model:** P3 final seed 0.
+  - Clean test: mask mAP50-95 0.522 (COCO tools), **mIoU 0.608** at conf 0.5 (chosen on val).
+  - Official test: 0.704, mIoU 0.772.
+- pycocotools scores about 2–3 pts below Ultralytics for every model; explained in results.md.
 
-**To do**
-- Export the predictions as **COCO JSON with masks**, named `NomEquipe_predictions.json`. You get 5 submissions at most.
-- Compute the **mIoU** on the test set.
-- Ask the organisers whether they supply their own test images.
+**Still open**
+- Which test set the jury scores, and whether they give a COCO annotation file. If they do, re-run `predict_coco.py --gt` (30 s).
 
 ### P5. On the board (30 pts)
 **Already done**
@@ -115,6 +122,10 @@ Your work fits the challenge only partly. The challenge is **litter segmentation
 Skip a full n8n agent that launches the Kaggle runs: worth 4 points but too much work for the time left. The notebooks already log every setting and compute the metrics and the mean ± std automatically.
 
 ### P7. Report and pitch (10 pts)
+
+**Decision (Dec 6): headline numbers = the official test** (comparable with other teams; probably the jury's set): P3 final mask mAP50-95 0.704, mIoU 0.772 (COCO tools).
+- Every results table shows the clean test right next to it (0.522 / 0.608), with the note: "1,423 of the 1,440 official test tiles share a source photo with train; the clean test measures generalisation".
+- Why keep it: P1 "test never seen" (2 pts) and P3 "généralisation" (4 pts) need it, and the leak finding is the core of our story.
 **Already done**
 - Notes, honest limits and the website.
 
