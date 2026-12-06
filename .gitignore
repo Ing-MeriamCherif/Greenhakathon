@@ -121,3 +121,19 @@ multiarch/results/*
 !multiarch/results/multiarch_summary.json
 !multiarch/results/multiarch_summary.csv
 !multiarch/results/multiarch_env.json
+
+# ---- Test caches and office lock files ----
+.pytest_cache/
+.~lock.*#
+
+# ---- Video: only the final videos, posters, scene sources and build script are committed ----
+# frames, clips and raw recordings are rebuilt (see reports/video/README.md)
+reports/video/work/frames/
+reports/video/work/frames_green/
+reports/video/work/clips_black/
+reports/video/work/clips_green/
+reports/video/work/uav_frames/
+reports/video/work/live_frames/
+reports/video/work/runs/
+reports/video/work/*.mp4
+reports/video/work/*.log
