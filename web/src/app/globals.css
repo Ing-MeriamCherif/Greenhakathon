@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+:root {
+  --abyss: #021015;
+  --deep: #06222b;
+  --trench: #0a3440;
+  --lagoon: #127a7a;
+  --shallow: #4fd1c5;
+  --foam: #e9f2ee;
+  --mist: #9fb8b6;
+  --sand: #e9d6a6;
+  --leaf: #3fd08a;
+  --deadleaf: #a8743f;
+  --machine: #4c86ff;
+  --human: #ff8a1e;
+  --protect: #3fd08a;
+  --recover: #b77bff;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-wave: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@theme inline {
+  --color-abyss: var(--abyss);
+  --color-deep: var(--deep);
+  --color-trench: var(--trench);
+  --color-lagoon: var(--lagoon);
+  --color-shallow: var(--shallow);
+  --color-foam: var(--foam);
+  --color-mist: var(--mist);
+  --color-sand: var(--sand);
+  --color-leaf: var(--leaf);
+  --color-deadleaf: var(--deadleaf);
+  --color-machine: var(--machine);
+  --color-human: var(--human);
+  --color-protect: var(--protect);
+  --color-recover: var(--recover);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument-serif);
+}
+
+html { background: var(--abyss); color-scheme: dark; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+body {
+  background: var(--abyss);
+  color: var(--foam);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection { background: var(--leaf); color: var(--abyss); }
+
+/* film grain over everything: keeps big dark gradients from banding */
+.grain::after {
+  content: "";
+  position: fixed; inset: -50%;
+  pointer-events: none; z-index: 60;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>");
+  opacity: 0.07;
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); }
+}
+
+.font-serif { font-family: var(--font-instrument-serif), Georgia, serif; font-weight: 400; }
+.font-mono { font-family: var(--font-geist-mono), ui-monospace, monospace; }
+
+.hud { font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+
+.text-outline { color: transparent; -webkit-text-stroke: 1px rgba(233, 242, 238, 0.45); }
+
+.glass {
+  background: linear-gradient(160deg, rgba(10, 52, 64, 0.55), rgba(2, 16, 21, 0.55));
+  border: 1px solid rgba(159, 184, 182, 0.14);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+.hairline { border-color: rgba(159, 184, 182, 0.14); }
+
+.scanlines {
+  background-image: repeating-linear-gradient(to bottom, rgba(233, 242, 238, 0.05) 0 1px, transparent 1px 3px);
+}
+
+@keyframes sweep { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+.scan-sweep { animation: sweep 3.2s var(--ease-wave) infinite; }
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+/* hide native cursor only when the custom one is active */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+
+/* if scripts never run, the preloader gets out of the way on its own */
+@keyframes failsafe { to { visibility: hidden; opacity: 0; } }
+.preloader-failsafe { animation: failsafe 0.6s ease 8s forwards; }
