@@ -1,0 +1,4 @@
+run,params_M,GFLOPs_640,model_MB,val_mask_mAP50,val_mask_mAP50_95,val_box_mAP50,val_box_mAP50_95,test_mask_mAP50,test_mask_mAP50_95,test_box_mAP50,test_box_mAP50_95,test_official_mask_mAP50,test_official_mask_mAP50_95,test_official_box_mAP50,test_official_box_mAP50_95,test_mIoU,test_official_mIoU
+yolo26n-seg_seed0,3.086,10.43,6.31,0.7398,0.5869,0.7409,0.6206,0.6882,0.5371,0.6831,0.5648,0.8932,0.7225,0.8919,0.7773,0.6429408971864129,0.7714636557664865
+mean,3.086,10.43,6.31,0.7398,0.5869,0.7409,0.6206,0.6882,0.5371,0.6831,0.5648,0.8932,0.7225,0.8919,0.7773,0.6429,0.7715
+std,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
